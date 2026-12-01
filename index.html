@@ -2,35 +2,160 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>규장각 — 기술 참고 자료 모음</title>
 <meta name="description" content="나중에 다시 찾아볼 기술 참고 자료와 학습 가이드를 모아 둔 서가.">
+<script>
+/* WebGL을 쓸 수 있으면 3D 서고를 준비하는 동안 목록을 숨긴다. 10초 안에 준비되지 않으면 목록을 그대로 보여 준다. */
+(function(){try{var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl')){var r=document.documentElement;r.classList.add('boot3d');setTimeout(function(){if(!r.classList.contains('is-3d')){window.__no3d=true;r.classList.remove('boot3d')}},10000)}}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 <style>
+/* ── 목록(2D) 보기: WebGL이 없거나 '목록으로 보기'를 골랐을 때 ── */
 :root{color-scheme:light dark;--bg:#f6f4ef;--surface:#fff;--border:#ddd8cc;--text:#1d1b17;--dim:#5c574c;--accent:#8a3b12}
 @media (prefers-color-scheme:dark){:root{--bg:#14120f;--surface:#1c1a16;--border:#34302a;--text:#ece8de;--dim:#a39d8e;--accent:#e0a36b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif}
-main{max-width:960px;margin:0 auto;padding:48px 16px 64px}
-header{margin-bottom:8px}
-.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--accent);margin:0 0 8px}
-h1{font-size:clamp(2rem,6vw,3rem);line-height:1.2;margin:0 0 12px}
-header p{color:var(--dim);margin:0;max-width:60ch}
-section{margin-top:36px}
-h2{font-size:1.25rem;margin:0 0 4px}
-.count{font-size:.8rem;color:var(--dim);font-weight:400;margin-left:6px}
-.desc{margin:0 0 14px;font-size:.875rem;color:var(--dim)}
-ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-li a{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:inherit;text-decoration:none;transition:border-color .15s}
-li a:hover,li a:focus-visible{border-color:var(--accent);outline:none}
-.tag{font-size:.7rem;letter-spacing:.06em;color:var(--accent)}
-strong{font-size:1.05rem}
-.sum{font-size:.875rem;color:var(--dim)}
-footer{margin-top:40px;font-size:.875rem;color:var(--dim)}
-footer a{color:var(--accent)}
+#catalog{max-width:960px;margin:0 auto;padding:48px 16px 64px}
+#catalog header{margin-bottom:8px}
+#catalog .eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--accent);margin:0 0 8px}
+#catalog h1{font-size:clamp(2rem,6vw,3rem);line-height:1.2;margin:0 0 12px}
+#catalog header p{color:var(--dim);margin:0;max-width:60ch}
+#catalog section{margin-top:36px}
+#catalog h2{font-size:1.25rem;margin:0 0 4px}
+#catalog .count{font-size:.8rem;color:var(--dim);font-weight:400;margin-left:6px}
+#catalog .desc{margin:0 0 14px;font-size:.875rem;color:var(--dim)}
+#catalog ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#catalog li a{display:flex;flex-direction:column;gap:6px;height:100%;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:inherit;text-decoration:none;transition:border-color .15s}
+#catalog li a:hover,#catalog li a:focus-visible{border-color:var(--accent);outline:none}
+#catalog .tag{font-size:.7rem;letter-spacing:.06em;color:var(--accent)}
+#catalog strong{font-size:1.05rem}
+#catalog .sum{font-size:.875rem;color:var(--dim)}
+#catalog footer{margin-top:40px;font-size:.875rem;color:var(--dim)}
+#catalog footer a{color:var(--accent)}
+
+/* ── 3D 서고 ── */
+#stage,#panel,#tip,#reader,#loader,#back3d{display:none}
+.boot3d body,.is-3d body{background:#0e0a07;overflow:hidden;height:100dvh}
+.boot3d #catalog,.is-3d #catalog{display:none}
+.boot3d:not(.is-3d) #loader{display:grid}
+.is-3d #stage{display:block;position:fixed;inset:0}
+.is-3d #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.is-3d #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 45%,transparent 55%,rgba(8,5,3,.55))}
+.is-3d #panel{display:flex}
+.is-3d.list-mode body{overflow:auto;height:auto;background:var(--bg)}
+.is-3d.list-mode #catalog{display:block}
+.is-3d.list-mode #stage,.is-3d.list-mode #panel,.is-3d.list-mode #tip{display:none}
+.is-3d.list-mode #back3d{display:inline-flex}
+
+#loader{position:fixed;inset:0;place-items:center;color:#e9d9bb;font:500 1rem/1.6 "Noto Serif KR",serif;letter-spacing:.08em;background:#0e0a07}
+#loader span{opacity:.85;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+
+.glass{
+  --g-text:#f5ecda;--g-dim:rgba(245,236,218,.68);--g-line:rgba(255,236,205,.2);--g-gold:#e7c27a;
+  color:var(--g-text);
+  background:linear-gradient(145deg,rgba(255,244,225,.13),rgba(255,244,225,.04) 60%,rgba(255,244,225,.08));
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid var(--g-line);border-radius:18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.2);
+}
+.glass button,.glass a{font:inherit;color:inherit}
+.serif{font-family:"Noto Serif KR","Nanum Myeongjo",serif}
+
+#panel{position:fixed;z-index:2;left:20px;top:20px;bottom:20px;width:360px;flex-direction:column;overflow:hidden;transition:opacity .35s,transform .35s}
+.reading #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
+.pn-head{padding:22px 22px 14px;border-bottom:1px solid var(--g-line)}
+.pn-eye{margin:0 0 6px;font-size:.72rem;letter-spacing:.14em;color:var(--g-gold)}
+.pn-head h1{margin:0;font:700 1.9rem/1.2 "Noto Serif KR",serif;letter-spacing:.04em}
+.pn-sub{margin:8px 0 0;font-size:.84rem;line-height:1.55;color:var(--g-dim)}
+.pn-cats{padding:12px 14px 6px}
+.pn-label{margin:0 8px 8px;font-size:.7rem;letter-spacing:.14em;color:var(--g-dim)}
+#cat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cat-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.cat-btn:hover{background:rgba(255,240,215,.08)}
+.cat-btn[aria-current="true"]{background:rgba(231,194,122,.16);border-color:rgba(231,194,122,.45)}
+.cat-btn:focus-visible,.doc-btn:focus-visible,.pn-foot button:focus-visible,.pn-foot a:focus-visible,.rd-actions .btn:focus-visible{outline:2px solid var(--g-gold);outline-offset:2px}
+.cat-swatch{width:10px;height:22px;border-radius:2px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cat-name{flex:1;font-size:.95rem;min-width:0}
+.cat-count{font-size:.75rem;color:var(--g-dim);font-variant-numeric:tabular-nums}
+.pn-docs{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--g-line);margin-top:8px}
+.pn-docs-head{padding:14px 22px 8px}
+.pn-docs-head h2{margin:0;font:700 1.08rem/1.35 "Noto Serif KR",serif}
+.pn-docs-head p{margin:4px 0 0;font-size:.8rem;line-height:1.5;color:var(--g-dim)}
+#doc-list{list-style:none;margin:0;padding:4px 12px 14px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,236,205,.25) transparent}
+.doc-btn{width:100%;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.doc-btn:hover{background:rgba(255,240,215,.08);border-color:var(--g-line)}
+.doc-btn[aria-current="true"]{background:rgba(231,194,122,.16);border-color:rgba(231,194,122,.45)}
+.doc-no{grid-row:span 2;font:500 .78rem/1.6 "Noto Serif KR",serif;color:var(--g-gold);font-variant-numeric:tabular-nums}
+.doc-title{font-size:.92rem;font-weight:600;line-height:1.4}
+.doc-sum{font-size:.78rem;line-height:1.5;color:var(--g-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc-empty{padding:6px 10px;font-size:.84rem;color:var(--g-dim)}
+.pn-foot{display:flex;gap:6px;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--g-line);font-size:.8rem}
+.pn-foot button,.pn-foot a{padding:7px 11px;border-radius:9px;border:1px solid var(--g-line);background:rgba(255,240,215,.06);cursor:pointer;text-decoration:none;white-space:nowrap}
+.pn-foot button:hover,.pn-foot a:hover{background:rgba(255,240,215,.14)}
+.pn-foot a{margin-left:auto}
+
+#tip{position:fixed;z-index:3;pointer-events:none;max-width:260px;padding:9px 12px;border-radius:12px;font-size:.82rem;line-height:1.45}
+#tip strong{display:block;font-size:.88rem}
+#tip span{color:var(--g-dim);font-size:.74rem}
+
+#reader{position:fixed;z-index:4;inset:0;padding:max(18px,env(safe-area-inset-top)) 18px 18px;background:rgba(10,6,3,.28)}
+#reader.open{display:grid;place-items:center}
+.rd-frame{width:min(1120px,100%);height:100%;display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0}
+.rd-bar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--g-line)}
+.rd-meta{flex:1;min-width:0}
+.rd-cat{font-size:.7rem;letter-spacing:.12em;color:var(--g-gold)}
+.rd-bar h2{margin:0;font:700 1.02rem/1.4 "Noto Serif KR",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-actions{display:flex;gap:6px;flex:none}
+.rd-actions .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--g-line);background:rgba(255,240,215,.07);cursor:pointer;font-size:.82rem;text-decoration:none;white-space:nowrap}
+.rd-actions .btn:hover{background:rgba(255,240,215,.16)}
+.rd-actions kbd{font:inherit;font-size:.68rem;opacity:.6;border:1px solid var(--g-line);border-radius:5px;padding:0 4px}
+.rd-body{position:relative;flex:1;min-height:0;margin:10px;border-radius:10px;overflow:hidden;background:#f6efe0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.rd-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.rd-wait{position:absolute;inset:0;display:grid;place-items:center;color:#6b4a33;font:500 .95rem "Noto Serif KR",serif;background:#f3ead6}
+.rd-wait[hidden]{display:none}
+.rd-ext{position:absolute;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;color:#3a2a1f;background:#f3ead6}
+.rd-ext[hidden]{display:none}
+.rd-ext p{margin:0;max-width:44ch;line-height:1.7}
+.rd-ext a{justify-self:center;padding:9px 16px;border-radius:10px;background:#7a2a1c;color:#fbefdc;text-decoration:none}
+
+#reader [hidden]{display:none!important}
+#back3d{position:fixed;z-index:5;right:16px;bottom:16px;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+@media (max-width:760px){
+  #panel{left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;height:min(46dvh,420px);border-radius:16px}
+  .reading #panel{transform:translateY(24px)}
+  .pn-head{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px;border-bottom:0}
+  .pn-head h1{font-size:1.25rem}
+  .pn-eye{margin:0;order:2;font-size:.64rem}
+  .pn-sub,.pn-label{display:none}
+  .pn-cats{padding:0 10px}
+  #cat-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:none}
+  #cat-list::-webkit-scrollbar{display:none}
+  .cat-btn{width:auto;white-space:nowrap;padding:6px 11px;gap:7px}
+  .cat-swatch{width:7px;height:16px}
+  .cat-name{font-size:.84rem}
+  .pn-docs{margin-top:4px}
+  .pn-docs-head{padding:8px 16px 2px}
+  .pn-docs-head p{display:none}
+  #doc-list{padding:2px 8px 8px}
+  .doc-btn{padding:8px}
+  .doc-sum{-webkit-line-clamp:1}
+  .pn-foot{padding:6px 10px 8px}
+  #reader{padding:0}
+  .rd-frame{border-radius:0;border-left:0;border-right:0}
+  .rd-bar{padding-top:max(10px,env(safe-area-inset-top))}
+  .rd-body{margin:0 0 env(safe-area-inset-bottom);border-radius:0}
+  .rd-actions kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){#panel,.cat-btn,.doc-btn{transition:none}#loader span{animation:none}}
 </style>
 </head>
 <body>
-<main>
+<main id="catalog">
   <header>
     <p class="eyebrow">KYUJANGGAK · 奎章閣</p>
     <h1>규장각</h1>
@@ -183,5 +308,983 @@ footer a{color:var(--accent)}
   </section>
   <footer>소스와 자료 설명은 <a href="https://github.com/neosdc/kyujanggak">GitHub 저장소</a>에서 볼 수 있습니다.</footer>
 </main>
+
+<!-- 3D 서고. 위 #catalog의 섹션·카드를 읽어 분류마다 책장 하나, 문서마다 책 한 권을 만든다. -->
+<div id="loader" aria-live="polite"><span>서고의 문을 여는 중…</span></div>
+<div id="stage"></div>
+<aside id="panel" class="glass" aria-label="서고 목록">
+  <header class="pn-head">
+    <p class="pn-eye">KYUJANGGAK · 奎章閣</p>
+    <h1>규장각</h1>
+    <p class="pn-sub">책장을 고르고 책을 꺼내면 책상 위에 펼쳐 읽을 수 있습니다.</p>
+  </header>
+  <nav class="pn-cats" aria-label="분류">
+    <p class="pn-label">분류</p>
+    <ul id="cat-list"></ul>
+  </nav>
+  <div class="pn-docs">
+    <div class="pn-docs-head">
+      <h2 id="doc-cat">책장을 고르세요</h2>
+      <p id="doc-desc">분류를 누르면 그 책장으로 다가갑니다.</p>
+    </div>
+    <ol id="doc-list" aria-labelledby="doc-cat"></ol>
+  </div>
+  <footer class="pn-foot">
+    <button type="button" id="to-overview">서고 전체</button>
+    <button type="button" id="to-list">목록으로 보기</button>
+    <a href="https://github.com/neosdc/kyujanggak">GitHub</a>
+  </footer>
+</aside>
+<div id="tip" class="glass" role="presentation"></div>
+<section id="reader" role="dialog" aria-modal="true" aria-labelledby="rd-title">
+  <div class="rd-frame glass">
+    <header class="rd-bar">
+      <div class="rd-meta"><span class="rd-cat" id="rd-cat"></span><h2 id="rd-title"></h2></div>
+      <div class="rd-actions">
+        <a class="btn" id="rd-newtab" target="_blank" rel="noopener">새 탭에서 열기</a>
+        <button type="button" class="btn" id="rd-close">책 덮기 <kbd>Esc</kbd></button>
+      </div>
+    </header>
+    <div class="rd-body">
+      <iframe id="rd-frame" title="문서 내용"></iframe>
+      <div class="rd-wait" id="rd-wait">책장을 넘기는 중…</div>
+      <div class="rd-ext" id="rd-ext" hidden>
+        <p>이 문서는 Markdown 기획서라 GitHub의 파일 보기에서 열립니다. GitHub는 다른 페이지 안에 표시하는 것을 허용하지 않으므로 새 탭으로 엽니다.</p>
+        <a id="rd-ext-link" target="_blank" rel="noopener">GitHub에서 열기</a>
+      </div>
+    </div>
+  </div>
+</section>
+<button type="button" id="back3d">3D 서고로 돌아가기</button>
+
+<script type="module">
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const root = document.documentElement;
+const $ = (s) => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SERIF = '"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif';
+
+/* ── 1. 목차 읽기: index.html의 섹션과 카드가 그대로 데이터가 된다 ── */
+const cats = [...document.querySelectorAll('#catalog section')].map((sec, ci) => {
+  const h2 = sec.querySelector('h2');
+  const name = [...h2.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  return {
+    idx: ci, name,
+    desc: sec.querySelector('.desc')?.textContent.trim() || '',
+    docs: [...sec.querySelectorAll('li a')].map((a, di) => ({
+      cat: ci, idx: di, href: a.getAttribute('href'), url: a.href,
+      title: a.querySelector('strong')?.textContent.trim() || a.textContent.trim(),
+      sum: a.querySelector('.sum')?.textContent.trim() || '',
+      tag: a.querySelector('.tag')?.textContent.trim() || '',
+      external: a.origin !== location.origin,
+    })),
+  };
+});
+const allDocs = cats.flatMap(c => c.docs);
+
+/* 분류별 표지 색과 현판 한자. 한자 뒤에 그 글자의 한글 음을 붙여 쓴다(人인工공…).
+   모르는 분류는 순서대로 색을 돌려 쓰고 한자는 생략한다. */
+const COVERS = ['#2d3f60', '#c29a48', '#7d4b2f', '#8b3428', '#4d6a4b', '#5b4a6e'];
+const HANJA = { 'AI': '人인工공知지能능', 'Computer Science': '電전算산學학', 'Hardware': '機기器기', 'System Engineering': '運운營영', '기획 문서': '企기劃획' };
+cats.forEach((c, i) => {
+  c.cover = COVERS[i % COVERS.length];
+  const pairs = (HANJA[c.name] || '').match(/../g) || [];
+  c.hanja = pairs.map(p => ({ han: p[0], ko: p[1] }));
+});
+
+function hasWebGL() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function loadFonts() {
+  if (!document.fonts) return;
+  const text = [...new Set((cats.map(c => c.name + (HANJA[c.name] || '') + c.desc).join('') + allDocs.map(d => d.title + d.sum).join('') + '奎章閣之寶藏第冊권0123456789·펼쳐읽는중').split(''))].join('');
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load(`700 40px "Noto Serif KR"`, text), document.fonts.load(`500 40px "Noto Serif KR"`, text)]),
+      sleep(4000),
+    ]);
+  } catch { /* 글꼴이 없으면 기본 serif로 그린다 */ }
+}
+
+boot();
+
+async function boot() {
+  if (!root.classList.contains('boot3d') || !hasWebGL()) return;
+  let THREE;
+  try {
+    [THREE] = await Promise.all([import(THREE_URL), loadFonts()]);
+  } catch (e) {
+    root.classList.remove('boot3d');
+    return;
+  }
+  if (window.__no3d) return;
+  try {
+    start(THREE);
+  } catch (e) {
+    console.error(e);
+    root.classList.remove('boot3d', 'is-3d');
+  }
+}
+
+function start(THREE) {
+  const { Vector3, Quaternion, Color } = THREE;
+  const DEG = Math.PI / 180;
+
+  /* ── 렌더러 · 장면 ── */
+  const stage = $('#stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  const scene = new THREE.Scene();
+  scene.background = new Color('#120c08');
+  scene.fog = new THREE.Fog('#120c08', 16, 34);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 80);
+
+  /* ── 캔버스 텍스처 도우미 ── */
+  function canvasTex(w, h, draw, opts = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); draw(g, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+    if (opts.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...opts.repeat); }
+    if (opts.rotate) { t.center.set(0.5, 0.5); t.rotation = opts.rotate; }
+    return t;
+  }
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  function noise(g, w, h, n, alpha, light = false) {
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = light ? `rgba(255,245,225,${alpha * rnd()})` : `rgba(30,18,8,${alpha * rnd()})`;
+      g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+  }
+  function grain(g, w, h, base, lines, alpha) {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < lines; i++) {
+      const y = rnd() * h, amp = 2 + rnd() * 6, f = 0.004 + rnd() * 0.01, ph = rnd() * 6;
+      g.strokeStyle = rnd() < 0.7 ? `rgba(20,10,4,${alpha * (0.4 + rnd())})` : `rgba(255,220,180,${alpha * 0.5 * rnd()})`;
+      g.lineWidth = 0.6 + rnd() * 1.8;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * f + ph) * amp);
+      g.stroke();
+    }
+  }
+  const woodTex = (base, rot = 0, rep = [1, 1]) => canvasTex(512, 512, (g, w, h) => grain(g, w, h, base, 34, 0.11), { rotate: rot, repeat: rep });
+
+  /* 카툰 렌더링: 빛을 4단계로 끊는 툰 재질 + 먹선 외곽선 */
+  const toonRamp = (() => {
+    const d = new Uint8Array([78, 150, 212, 255]);
+    const t = new THREE.DataTexture(d, d.length, 1, THREE.RedFormat);
+    t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    return t;
+  })();
+  const std = ({ roughness, metalness, ...o } = {}) => new THREE.MeshToonMaterial({ gradientMap: toonRamp, ...o });
+  const INK = '#24140c';
+  const lineMat = new THREE.LineBasicMaterial({ color: INK });
+  const edgeCache = new WeakMap();
+  const noRay = () => {};
+  function inkEdges(mesh, thr = 25) {            // 각진 물체: 모서리를 선으로
+    let eg = edgeCache.get(mesh.geometry);
+    if (!eg) { eg = new THREE.EdgesGeometry(mesh.geometry, thr); edgeCache.set(mesh.geometry, eg); }
+    const l = new THREE.LineSegments(eg, lineMat); l.raycast = noRay; mesh.add(l);
+    return mesh;
+  }
+  const hullMats = new Map();
+  function inkHull(mesh, w = 0.008) {            // 둥근 물체: 법선 방향으로 부풀린 뒷면으로 윤곽선
+    if (!hullMats.has(w)) {
+      const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+      m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${w.toFixed(4)};`); };
+      m.customProgramCacheKey = () => 'hull' + w;
+      hullMats.set(w, m);
+    }
+    const h = new THREE.Mesh(mesh.geometry, hullMats.get(w)); h.raycast = noRay; mesh.add(h);
+    return mesh;
+  }
+
+  /* 세로쓰기: 한글은 글자를 세우고, 영문·숫자 단어는 눕혀서 쓴다. 오른쪽 열부터 왼쪽으로. */
+  function vTokens(text) {
+    const out = []; let run = '';
+    const flush = () => { if (run) { out.push({ s: run, rot: true }); run = ''; } };
+    for (const ch of text) {
+      if (ch === ' ') { flush(); out.push({ s: ' ', gap: true }); }
+      else if (ch.charCodeAt(0) < 128 || '–'.includes(ch)) run += ch;
+      else { flush(); out.push({ s: ch }); }
+    }
+    flush();
+    return out;
+  }
+  function drawVertical(g, text, { right, top, height, colW, maxCols, size, min = 14, weight = 700, color = '#1f1712' }) {
+    const toks = vTokens(text);
+    let fs = size, cols;
+    for (; fs >= min; fs -= 2) {
+      g.font = `${weight} ${fs}px ${SERIF}`;
+      cols = [[]]; let y = 0;
+      for (const t of toks) {
+        const len = t.gap ? fs * 0.45 : t.rot ? g.measureText(t.s).width + fs * 0.1 : fs * 1.08;
+        if (y + len > height && cols.at(-1).length) { cols.push([]); y = 0; if (t.gap) continue; }
+        cols.at(-1).push({ ...t, y, len }); y += len;
+      }
+      if (cols.length <= maxCols) break;
+    }
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    cols.forEach((col, ci) => {
+      const cx = right - colW * (ci + 0.5);
+      for (const t of col) {
+        if (t.gap) continue;
+        if (t.rot) {
+          g.save(); g.translate(cx, top + t.y); g.rotate(Math.PI / 2);
+          g.textAlign = 'left'; g.fillText(t.s, fs * 0.05, 0); g.restore(); g.textAlign = 'center';
+        } else g.fillText(t.s, cx, top + t.y + fs * 0.54);
+      }
+    });
+    return cols.length;
+  }
+  function wrap(g, text, maxW) {
+    const lines = []; let cur = '';
+    for (const ch of text) {
+      const next = cur + ch;
+      if (g.measureText(next).width > maxW && cur) {
+        const sp = cur.lastIndexOf(' ');
+        if (sp > cur.length * 0.5) { lines.push(cur.slice(0, sp)); cur = cur.slice(sp + 1) + ch; }
+        else { lines.push(cur); cur = ch.trimStart(); }
+      } else cur = next;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function hanji(g, w, h) {
+    const gr = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, h * 0.75);
+    gr.addColorStop(0, '#f4ead3'); gr.addColorStop(1, '#e2d1ab');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {            // 닥나무 섬유
+      g.strokeStyle = `rgba(120,90,50,${0.05 + rnd() * 0.08})`; g.lineWidth = 0.6;
+      const x = rnd() * w, y = rnd() * h, a = rnd() * 6.28, l = 6 + rnd() * 18;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd() * 6, y + rnd() * 6, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  }
+  function frame(g, w, h) {          // 광곽(테두리)
+    g.strokeStyle = '#3d2a1e'; g.lineWidth = 5; g.strokeRect(34, 40, w - 68, h - 80);
+    g.lineWidth = 1.4; g.strokeRect(45, 51, w - 90, h - 102);
+  }
+  function seal(g, x, y, s) {        // 奎章之寶 인장
+    g.save(); g.globalAlpha = 0.86;
+    g.fillStyle = '#b3301e'; g.fillRect(x, y, s, s);
+    g.strokeStyle = '#f3e3cf'; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, s - 12, s - 12);
+    g.fillStyle = '#f6e6d2'; g.font = `700 ${s * 0.36}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const q = s / 4;
+    g.fillText('奎', x + 3 * q, y + q + 2); g.fillText('章', x + 3 * q, y + 3 * q - 2);
+    g.fillText('之', x + q, y + q + 2); g.fillText('寶', x + q, y + 3 * q - 2);
+    g.restore();
+  }
+
+  /* ── 책 ── 문서 한 편 = 선장본 한 권. 오른쪽이 등(오침안정법 다섯 땀), 표지는 오른쪽으로 넘어간다. */
+  const BW = 0.22, BD = 0.31, BT = 0.036, HT = BT / 2;
+  const bookGeo = new THREE.BoxGeometry(BW, HT, BD);
+  const edgeTexCache = new Map();
+  function edgeTex(cover, spine) {
+    const key = cover + spine;
+    if (edgeTexCache.has(key)) return edgeTexCache.get(key);
+    const t = canvasTex(256, 64, (g, w, h) => {
+      g.fillStyle = '#e6d6b4'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(110,80,45,${0.08 + rnd() * 0.14})`; g.fillRect(0, y, w, 1); }
+      g.fillStyle = cover; g.fillRect(0, h * 0.8, w, h * 0.2);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, h * 0.8, w, 1);
+      if (spine) for (let i = 0; i < 5; i++) {     // 다섯 땀 붉은 실
+        const x = w * (0.1 + i * 0.2);
+        g.fillStyle = '#a83a2a'; g.fillRect(x - 2, 0, 4, h);
+        g.fillStyle = 'rgba(255,200,180,.35)'; g.fillRect(x - 1, 0, 1, h);
+      }
+    });
+    edgeTexCache.set(key, t);
+    return t;
+  }
+  function coverTex(doc, cover, withLabel = true) {
+    return canvasTex(512, 720, (g, w, h) => {
+      g.fillStyle = cover; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(255,240,210,.07)'; g.lineWidth = 2;    // 능화문 비슷한 마름모 무늬
+      for (let i = -h; i < w + h; i += 36) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke();
+        g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke();
+      }
+      noise(g, w, h, 500, 0.08);
+      for (let i = 0; i < 5; i++) {                      // 등 쪽 실
+        const y = h * (0.1 + i * 0.2);
+        g.fillStyle = '#a83a2a'; g.fillRect(w - 34, y - 3, 34, 6);
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(w - 34, y, 4, 0, 7); g.fill();
+      }
+      g.fillStyle = '#a83a2a'; g.fillRect(w - 6, 0, 6, h);
+      if (withLabel && doc) {                            // 제첨(제목 쪽지)
+        g.fillStyle = '#efe3c4'; g.fillRect(36, 40, 118, 440);
+        g.strokeStyle = 'rgba(90,60,30,.6)'; g.lineWidth = 2; g.strokeRect(42, 46, 106, 428);
+        drawVertical(g, doc.title, { right: 147, top: 58, height: 404, colW: 46, maxCols: 2, size: 40, min: 18 });
+      }
+    }, { rotate: Math.PI });
+  }
+  function titlePageTex(doc, cat) {      // 오른쪽 면: 세로쓰기 제목 + 인장
+    return canvasTex(512, 720, (g, w, h) => {
+      hanji(g, w, h); frame(g, w, h);
+      const colW = 53;
+      g.strokeStyle = 'rgba(70,45,30,.35)'; g.lineWidth = 1;
+      for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(45 + i * colW, 51); g.lineTo(45 + i * colW, h - 51); g.stroke(); }
+      const used = drawVertical(g, doc.title, { right: w - 45, top: 70, height: h - 140, colW, maxCols: 4, size: 44, min: 22 });
+      drawVertical(g, `${cat.name} 第${doc.idx + 1}冊`, { right: w - 45 - colW * (used + 0.6), top: 72, height: 380, colW, maxCols: 1, size: 26, min: 16, weight: 500, color: '#6b4630' });
+      seal(g, 70, h - 200, 112);
+    });
+  }
+  function summaryPageTex(doc, cat) {    // 왼쪽 면: 가로쓰기 요약
+    return canvasTex(512, 720, (g, w, h) => {
+      hanji(g, w, h); frame(g, w, h);
+      let y = 96;
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#8a3b12'; g.font = `500 22px ${SERIF}`; g.fillText(cat.name, 70, y); y += 46;
+      g.fillStyle = '#1f1712'; g.font = `700 34px ${SERIF}`;
+      for (const l of wrap(g, doc.title, w - 140).slice(0, 3)) { g.fillText(l, 70, y); y += 44; }
+      g.fillStyle = 'rgba(80,50,30,.5)'; g.fillRect(70, y - 18, 60, 2); y += 22;
+      g.fillStyle = '#3b2a1e'; g.font = `500 24px ${SERIF}`;
+      for (const l of wrap(g, doc.sum, w - 140).slice(0, 12)) { g.fillText(l, 70, y); y += 38; }
+      g.fillStyle = 'rgba(90,60,40,.75)'; g.font = `500 18px ${SERIF}`; g.textAlign = 'right';
+      g.fillText('奎章閣 藏', w - 70, h - 72);
+    });
+  }
+  function makeBook(doc, cat) {
+    const m = (map, extra) => std({ map, roughness: 0.86, emissive: new Color('#ffb347'), emissiveIntensity: 0, ...extra });
+    const edge = edgeTex(cat.cover, false), spine = edgeTex(cat.cover, true);
+    const back = m(coverTex(null, cat.cover, false));
+    const mats = {
+      A: [m(spine), m(edge), m(summaryPageTex(doc, cat)), back, m(edge), m(edge)],
+      B: [m(edge), m(spine), m(titlePageTex(doc, cat)), m(coverTex(doc, cat.cover)), m(edge), m(edge)],
+    };
+    const group = new THREE.Group();
+    const A = new THREE.Mesh(bookGeo, mats.A); A.position.y = HT / 2;
+    const pivot = new THREE.Group(); pivot.position.set(BW / 2, HT, 0); pivot.rotation.z = Math.PI;
+    const B = new THREE.Mesh(bookGeo, mats.B); B.position.set(BW / 2, -HT / 2, 0);
+    pivot.add(B); group.add(A, pivot);
+    for (const o of [A, B]) { o.castShadow = true; o.receiveShadow = true; o.userData.book = group; inkEdges(o); }
+    group.userData = { doc, pivot, mats: [...mats.A, ...mats.B], hover: 0, hoverTarget: 0, inShelf: true };
+    return group;
+  }
+  const decorMats = new Map();
+  function makeDecor(cat) {
+    if (!decorMats.has(cat.idx)) {
+      const c = new Color(cat.cover).multiplyScalar(0.72).getStyle();
+      const cv = std({ map: coverTex(null, c, false) }), e = std({ map: edgeTex(c, false) }), s = std({ map: edgeTex(c, true) });
+      decorMats.set(cat.idx, [s, e, cv, cv, e, e]);
+    }
+    const w = 0.19 + rnd() * 0.05, d = 0.26 + rnd() * 0.06, t = 0.02 + rnd() * 0.022;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, t, d), decorMats.get(cat.idx));
+    mesh.castShadow = mesh.receiveShadow = true; inkEdges(mesh);
+    mesh.userData.h = t;
+    return mesh;
+  }
+
+  /* ── 책장(책가) ── */
+  const shelfWood = std({ map: woodTex('#3e2417', Math.PI / 2), roughness: 0.7 });
+  const boardWood = std({ map: woodTex('#5b3420'), roughness: 0.72 });
+  const brass = std({ color: '#c9a45a', metalness: 0.85, roughness: 0.35 });
+  const SW = 1.24, SD = 0.44, SH = 1.98, POST = 0.045;
+  const LEVELS = [0.32, 0.72, 1.12, 1.52], COLS = [-0.38, 0, 0.38];
+  function plaqueTex(cat, count) {
+    return canvasTex(1024, 300, (g, w, h) => {
+      // 바탕은 패널의 분류 색(cat.cover)과 같게. 밝은 바탕이면 글자를 먹색으로 바꾼다.
+      g.fillStyle = cat.cover; g.fillRect(0, 0, w, h);
+      const [r, gg, b] = [1, 3, 5].map(i => parseInt(cat.cover.slice(i, i + 2), 16));
+      const light = 0.299 * r + 0.587 * gg + 0.114 * b > 140;
+      const ink = light ? '#24140c' : '#ecc983', sub = light ? '#3d2a1c' : '#e6d6b4';
+      g.strokeStyle = '#8c2f22'; g.lineWidth = 22; g.strokeRect(11, 11, w - 22, h - 22);
+      g.strokeStyle = '#2f6b5e'; g.lineWidth = 8; g.strokeRect(26, 26, w - 52, h - 52);
+      g.strokeStyle = '#d9b46a'; g.lineWidth = 3; g.strokeRect(36, 36, w - 72, h - 72);
+      g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (cat.hanja.length) {
+        // 한자 한 글자마다 바로 아래에 작은 한글 음을 단다.
+        const fs = cat.hanja.length > 3 ? 92 : 104, step = fs * 1.6;
+        const x0 = w / 2 - step * (cat.hanja.length - 1) / 2;
+        cat.hanja.forEach(({ han, ko }, i) => {
+          const x = x0 + i * step;
+          g.fillStyle = ink; g.font = `700 ${fs}px ${SERIF}`; g.fillText(han, x, h * 0.33);
+          g.fillStyle = sub; g.font = `700 40px ${SERIF}`; g.fillText(ko, x, h * 0.33 + fs * 0.5 + 30);
+        });
+        g.font = `500 26px ${SERIF}`; g.fillStyle = sub; g.globalAlpha = 0.8; g.fillText(`${cat.name} · ${count}권`, w / 2, h * 0.83); g.globalAlpha = 1;
+      } else {
+        g.font = `700 86px ${SERIF}`; g.fillText(cat.name, w / 2, h * 0.44);
+        g.font = `500 38px ${SERIF}`; g.fillStyle = sub; g.fillText(`${count}권`, w / 2, h * 0.78);
+      }
+    });
+  }
+  const box = (w, h, d, mat, x, y, z, parent) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; inkEdges(m); parent.add(m); return m;
+  };
+  function buildShelf(cat) {
+    const g = new THREE.Group();
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(POST, SH, POST, shelfWood, sx * (SW / 2 - POST / 2), SH / 2, sz * (SD / 2 - POST / 2), g);
+    for (const y of LEVELS) {
+      box(SW - POST * 2 + 0.01, 0.024, SD - 0.01, boardWood, 0, y, 0, g);
+      for (const sx of [-1, 1]) box(POST * 0.6, 0.03, SD - POST * 2, shelfWood, sx * (SW / 2 - POST / 2), y + 0.2, 0, g); // 옆 가로대
+      box(SW - POST * 2, 0.02, 0.02, shelfWood, 0, y + 0.3, -SD / 2 + POST / 2, g);                                       // 뒤 가로대
+    }
+    box(SW + 0.08, 0.045, SD + 0.06, shelfWood, 0, SH + 0.02, 0, g);                       // 천판
+    box(SW - POST * 2, 0.26, 0.02, boardWood, 0, 0.17, SD / 2 - 0.02, g);                  // 서랍 앞판
+    box(0.006, 0.24, 0.01, shelfWood, 0, 0.17, SD / 2 - 0.005, g);
+    for (const sx of [-0.28, 0.28]) box(0.09, 0.022, 0.025, brass, sx, 0.17, SD / 2, g);     // 놋쇠 손잡이
+    box(SW - POST * 2, 0.02, SD - 0.02, boardWood, 0, 0.04, 0, g);
+    const count = cat.docs.length;
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.3, 0.04),
+      [shelfWood, shelfWood, shelfWood, shelfWood, new THREE.MeshBasicMaterial({ map: plaqueTex(cat, count), toneMapped: false }), shelfWood]);
+    pl.position.set(0, SH + 0.24, SD / 2 - 0.06); pl.rotation.x = -6 * DEG; pl.castShadow = true; inkEdges(pl);
+    g.add(pl);
+    for (const sx of [-0.42, 0.42]) box(0.03, 0.12, 0.03, shelfWood, sx, SH + 0.08, SD / 2 - 0.06, g);
+    g.userData.plaque = pl;
+
+    // 책 배치: 4단 × 3더미, 더미마다 아래에서 위로 쌓는다.
+    const stacks = LEVELS.flatMap(y => COLS.map(x => ({ x, y: y + 0.012, items: [] })));
+    const books = [];
+    cat.docs.forEach((doc, i) => {
+      const st = stacks[i % stacks.length];
+      const b = makeBook(doc, cat);
+      const k = st.items.length;
+      const home = new Vector3(st.x + (rnd() - 0.5) * 0.03, st.y + k * (BT + 0.001), SD / 2 - BW / 2 - 0.035);
+      b.userData.home = home; b.userData.homeRot = -Math.PI / 2 + (rnd() - 0.5) * 0.06; b.userData.stack = st;
+      b.position.copy(home); b.rotation.y = b.userData.homeRot;
+      st.items.push(b); g.add(b); books.push(b);
+    });
+    stacks.forEach((st, i) => {                  // 빈 칸은 장식용 책으로 채운다(선택 불가).
+      if (st.items.length) return;
+      if (rnd() < 0.18) return;
+      let y = st.y; const n = 1 + Math.floor(rnd() * 4);
+      for (let j = 0; j < n; j++) {
+        const d = makeDecor(cat); d.position.set(st.x + (rnd() - 0.5) * 0.04, y + d.userData.h / 2, -0.01 + (rnd() - 0.5) * 0.03);
+        d.rotation.y = -Math.PI / 2 + (rnd() - 0.5) * 0.12; g.add(d); y += d.userData.h + 0.001;
+      }
+    });
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(SW, SH + 0.5, SD), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = (SH + 0.5) / 2; hit.userData.shelfOf = cat.idx; g.add(hit);
+    g.userData.hit = hit;
+    return { group: g, books };
+  }
+
+  /* ── 방: 마루, 창호, 기둥, 단청 들보 ── */
+  const floorTex = canvasTex(1024, 1024, (g, w, h) => {
+    const rows = 8, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      let x = -rnd() * 300;
+      while (x < w) {
+        const len = 260 + rnd() * 380, tone = 0.85 + rnd() * 0.3;
+        const c = new Color('#6a4128').multiplyScalar(tone).getStyle();
+        g.save(); g.beginPath(); g.rect(x, r * rh, len, rh); g.clip();
+        g.translate(x, r * rh); grain(g, len, rh, c, 6, 0.1); g.restore();
+        g.fillStyle = 'rgba(15,8,3,.7)'; g.fillRect(x, r * rh, 2, rh);
+        x += len;
+      }
+      g.fillStyle = 'rgba(15,8,3,.75)'; g.fillRect(0, r * rh, w, 3);
+    }
+  }, { repeat: [9, 9] });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), std({ map: floorTex, roughness: 0.62 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  const windowTex = canvasTex(512, 1024, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h * 0.45, 30, w / 2, h / 2, h * 0.7);
+    gr.addColorStop(0, '#ffeec8'); gr.addColorStop(1, '#e2a75e');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    noise(g, w, h, 1500, 0.06);
+    g.fillStyle = '#3a2216';
+    for (let i = 1; i < 12; i++) g.fillRect(i * w / 12 - 3, 0, 6, h);                // 띠살
+    for (const cy of [0.14, 0.5, 0.86]) for (let j = -1; j <= 1; j++) g.fillRect(0, h * cy + j * 20 - 3, w, 6);
+    g.fillStyle = '#2e1a10'; g.lineWidth = 0;
+    g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillRect(0, 0, 26, h); g.fillRect(w - 26, 0, 26, h);
+  });
+  const windowMat = new THREE.MeshBasicMaterial({ map: windowTex, toneMapped: false, color: new Color(0.92, 0.86, 0.78) });
+  const dancheongTex = canvasTex(1024, 128, (g, w, h) => {
+    g.fillStyle = '#2f6b5e'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f1e6cf'; g.fillRect(0, 10, w, 5); g.fillRect(0, h - 15, w, 5);
+    g.fillStyle = '#8c2f22'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+    for (let x = 64; x < w; x += 128) {
+      g.fillStyle = '#20405f'; g.beginPath(); g.arc(x, h / 2, 34, 0, 7); g.fill();
+      g.fillStyle = '#f1e6cf'; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.arc(x + Math.cos(a) * 22, h / 2 + Math.sin(a) * 22, 9, 0, 7); g.fill(); }
+      g.fillStyle = '#c0392b'; g.beginPath(); g.arc(x, h / 2, 12, 0, 7); g.fill();
+      g.fillStyle = '#e0b04f'; g.beginPath(); g.arc(x, h / 2, 5, 0, 7); g.fill();
+    }
+  }, { repeat: [8, 1] });
+  const pillarMat = std({ color: '#7a2a1c', roughness: 0.6 });
+  const plasterMat = std({ color: '#d9c7a6', roughness: 0.95 });
+  const wainMat = std({ map: woodTex('#3a2316', 0, [4, 1]), roughness: 0.7 });
+  const beamMat = std({ map: dancheongTex, roughness: 0.7 });
+  function buildWall(len) {
+    const g = new THREE.Group(), H = 4.4;
+    box(len, H, 0.1, plasterMat, 0, H / 2, -0.06, g);
+    box(len, 0.62, 0.08, wainMat, 0, 0.31, 0.02, g);
+    box(len, 0.28, 0.22, beamMat, 0, 3.2, 0.06, g);
+    box(len, 0.12, 0.16, pillarMat, 0, 0.66, 0.04, g);
+    const bays = Math.round(len / 2.6), bw = len / bays;
+    for (let i = 0; i <= bays; i++) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, H, 20), pillarMat);
+      p.position.set(-len / 2 + i * bw, H / 2, 0.12); p.castShadow = true; inkHull(p, 0.02); g.add(p);
+    }
+    for (let i = 0; i < bays; i++) for (const s of [-1, 1]) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(bw / 2 - 0.22, 2.28), windowMat);
+      win.position.set(-len / 2 + (i + 0.5) * bw + s * (bw / 4 - 0.04), 1.92, 0.01); g.add(win);
+    }
+    return g;
+  }
+  const back = buildWall(15.6); back.position.z = -5.4; scene.add(back);
+  const left = buildWall(13); left.rotation.y = Math.PI / 2; left.position.set(-7.6, 0, 1.1); scene.add(left);
+  const right = buildWall(13); right.rotation.y = -Math.PI / 2; right.position.set(7.6, 0, 1.1); scene.add(right);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), std({ map: woodTex('#2a1910', 0, [6, 6]) }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.4, 1); scene.add(ceil);
+
+  /* ── 서안(책상)과 문방구 ── */
+  const DESK_Z = 0.7, DESK_TOP = 0.765;
+  const desk = new THREE.Group(); desk.position.set(0, 0, DESK_Z); scene.add(desk);
+  const deskWood = std({ map: woodTex('#4e2418'), roughness: 0.5 });
+  box(1.9, 0.05, 0.86, deskWood, 0, 0.74, 0, desk);
+  box(1.92, 0.012, 0.88, std({ color: '#3d1a10', roughness: 0.45 }), 0, 0.71, 0, desk);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) box(0.065, 0.7, 0.065, deskWood, sx * 0.86, 0.35, sz * 0.36, desk);
+    box(0.05, 0.05, 0.7, deskWood, sx * 0.86, 0.12, 0, desk);
+    box(0.012, 0.1, 0.62, deskWood, sx * 0.86, 0.62, 0, desk);
+  }
+  box(1.66, 0.09, 0.03, deskWood, 0, 0.66, 0.38, desk);
+  box(1.66, 0.09, 0.03, deskWood, 0, 0.66, -0.38, desk);
+  box(0.17, 0.03, 0.27, std({ color: '#1b1a1c', roughness: 0.3 }), -0.66, DESK_TOP + 0.01, -0.18, desk);   // 벼루
+  box(0.1, 0.014, 0.024, std({ color: '#111', roughness: 0.4 }), -0.66, DESK_TOP + 0.032, -0.26, desk);    // 먹
+  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.052, 0.15, 24), std({ map: woodTex('#3b2015', Math.PI / 2) }));
+  holder.position.set(0.66, DESK_TOP + 0.075, -0.24); holder.castShadow = true; inkHull(inkEdges(holder), 0.004); desk.add(holder);
+  for (let i = 0; i < 3; i++) {                                                                               // 붓
+    const brush = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.26, 8), std({ color: '#c8a46a' }));
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.045, 10), std({ color: '#efe8dc' }));
+    tip.position.y = 0.15; inkHull(stick, 0.002); inkHull(tip, 0.002); brush.add(stick, tip);
+    brush.position.set(0.66 + (i - 1) * 0.02, DESK_TOP + 0.17, -0.24 + (i % 2) * 0.015); brush.rotation.z = (i - 1) * 0.14;
+    desk.add(brush);
+  }
+  const lamp = new THREE.Group(); lamp.position.set(0.78, DESK_TOP, 0.2); desk.add(lamp);                   // 촛대
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.015, 24), brass); lb.position.y = 0.008; inkHull(inkEdges(lb), 0.003); lamp.add(lb);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.34, 8), brass); rod.position.y = 0.18; lamp.add(rod);
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.014, 20), brass); dish.position.y = 0.35; lamp.add(dish);
+  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 12), std({ color: '#f3e7cf', emissive: new Color('#ffb85c'), emissiveIntensity: 0.25 }));
+  candle.position.y = 0.387; lamp.add(candle);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false }));
+  flame.scale.set(1, 2.3, 1); flame.position.y = 0.44; lamp.add(flame);
+  const lampLight = new THREE.PointLight('#ffae55', 1.3, 6, 1.8); lampLight.position.y = 0.48; lamp.add(lampLight);
+
+  /* ── 조명 ── */
+  scene.add(new THREE.HemisphereLight('#ffe3b8', '#2b1a10', 1.1));
+  scene.add(new THREE.AmbientLight('#ffe6c4', 0.25));
+  const sun = new THREE.DirectionalLight('#ffd29a', 1.8);
+  sun.position.set(2.5, 6, -7); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -4, near: 1, far: 20 });
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight('#ffd7a8', 1.1); fill.position.set(-1.5, 4, 7); scene.add(fill);
+
+  /* ── 먼지(빛 속에 떠다니는 티끌) ── */
+  const DUST = 260, dustPos = new Float32Array(DUST * 3), dustSeed = new Float32Array(DUST);
+  for (let i = 0; i < DUST; i++) { dustPos.set([(rnd() - 0.5) * 11, 0.3 + rnd() * 3.4, -4.8 + rnd() * 4.3], i * 3); dustSeed[i] = rnd() * 100; }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#ffdca0', size: 0.018, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(dust);
+
+  /* ── 책장 배치: 책상을 중심으로 한 호 ── */
+  const R = 4.4, ARC_Z = 0.9;
+  const span = cats.length > 1 ? Math.min(118, 29.5 * (cats.length - 1)) : 0;
+  const shelves = cats.map((cat, i) => {
+    const th = (cats.length > 1 ? -span / 2 + i * span / (cats.length - 1) : 0) * DEG;
+    const { group, books } = buildShelf(cat);
+    group.position.set(R * Math.sin(th), 0, ARC_Z - R * Math.cos(th));
+    group.rotation.y = -th;
+    scene.add(group);
+    return { cat, group, books };
+  });
+  const allBooks = shelves.flatMap(s => s.books);
+  const bookOf = new Map(allBooks.map(b => [b.userData.doc, b]));
+  const shelfHits = shelves.map(s => s.group.userData.hit);
+  scene.updateMatrixWorld(true);
+
+  /* ── 트윈 ── */
+  const tweens = new Set();
+  const ease = { io: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t };
+  function tween(dur, fn, e = ease.io) {
+    return new Promise(res => {
+      if (reduced || dur <= 0) { fn(1); res(); return; }
+      tweens.add({ t0: performance.now(), dur, fn, e, res }); kick();
+    });
+  }
+  function runTweens(now) {
+    for (const tw of tweens) {
+      const k = Math.min(1, (now - tw.t0) / tw.dur);
+      tw.fn(tw.e(k));
+      if (k >= 1) { tweens.delete(tw); tw.res(); }
+    }
+  }
+
+  /* ── 카메라: 패널에 가리지 않는 영역에 맞춰 화면 중심을 옮긴다(setViewOffset) ── */
+  const panel = $('#panel');
+  const isMobile = () => innerWidth <= 760;
+  function region() {
+    const W = innerWidth, H = innerHeight;
+    if (root.classList.contains('reading')) return { W, H, w: W, h: H, ox: 0, oy: 0 };
+    const r = panel.getBoundingClientRect();
+    if (isMobile()) { const cover = H - r.top + 8; return { W, H, w: W, h: H - cover, ox: 0, oy: cover / 2 }; }
+    const cover = r.right + 12; return { W, H, w: W - cover, h: H, ox: -cover / 2, oy: 0 };
+  }
+  function fitDist(w, h) {
+    const g = region(), t = Math.tan(camera.fov / 2 * DEG), a = g.W / g.H;
+    return Math.max((h / 2) / t * (g.H / g.h), (w / 2) / (t * a) * (g.W / g.w)) * 1.06;
+  }
+  const cam = { pos: new Vector3(0, 3, 9), target: new Vector3(0, 1, -2) };
+  let view = { kind: 'overview' };
+  function viewPose(v) {
+    if (v.kind === 'overview') {
+      const target = new Vector3(0, 1.2, -1.6), dir = new Vector3(0, 0.34, 1).normalize();
+      return { target, pos: target.clone().addScaledVector(dir, Math.min(fitDist(9.4, 3.1), 14)) };
+    }
+    if (v.kind === 'shelf') {
+      const s = shelves[v.cat].group, target = s.localToWorld(new Vector3(0, 1.18, 0.15));
+      const dir = new Vector3(Math.sin(s.rotation.y), 0.16, Math.cos(s.rotation.y)).normalize();
+      return { target, pos: target.clone().addScaledVector(dir, Math.max(fitDist(1.55, 2.6), 2.4)) };
+    }
+    const target = new Vector3(0, DESK_TOP + 0.02, DESK_Z + 0.02), dir = new Vector3(0, 1.25, 0.62).normalize();
+    return { target, pos: target.clone().addScaledVector(dir, fitDist(0.64, 0.5)) };
+  }
+  function applyOffset() {
+    const g = region();
+    camera.aspect = g.W / g.H;
+    camera.setViewOffset(g.W, g.H, g.ox, g.oy, g.W, g.H);
+    camera.updateProjectionMatrix();
+  }
+  let camTween = 0;
+  function moveCamera(v, dur = 1300) {
+    view = v; const id = ++camTween;
+    const p0 = cam.pos.clone(), t0 = cam.target.clone(), to = viewPose(v);
+    // 멀리 이동할 때는 살짝 위로 떠서 지나간다.
+    const lift = Math.min(0.6, p0.distanceTo(to.pos) * 0.08);
+    return tween(dur, k => {
+      if (id !== camTween) return;
+      cam.pos.lerpVectors(p0, to.pos, k); cam.pos.y += Math.sin(k * Math.PI) * lift;
+      cam.target.lerpVectors(t0, to.target, k);
+    });
+  }
+
+  /* ── UI ── */
+  const catList = $('#cat-list'), docList = $('#doc-list');
+  cats.forEach(cat => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" class="cat-btn"><span class="cat-swatch"></span><span class="cat-name"></span><span class="cat-count"></span></button>`;
+    const b = li.firstChild;
+    b.querySelector('.cat-swatch').style.background = cat.cover;
+    b.querySelector('.cat-name').textContent = cat.name;
+    b.querySelector('.cat-count').textContent = `${cat.docs.length}권`;
+    b.addEventListener('click', () => request(() => selectCategory(cat.idx)));
+    cat.btn = b; catList.appendChild(li);
+  });
+  function renderDocs(cat) {
+    $('#doc-cat').textContent = cat ? `${cat.name} 책장` : '책장을 고르세요';
+    $('#doc-desc').textContent = cat ? cat.desc : '분류를 누르면 그 책장으로 다가갑니다.';
+    docList.replaceChildren();
+    if (!cat) {
+      const li = document.createElement('li'); li.className = 'doc-empty';
+      li.textContent = '책장이나 책을 직접 눌러도 됩니다.'; docList.appendChild(li); return;
+    }
+    cat.docs.forEach((doc, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button" class="doc-btn"><span class="doc-no"></span><span class="doc-title"></span><span class="doc-sum"></span></button>`;
+      const b = li.firstChild;
+      b.querySelector('.doc-no').textContent = String(i + 1).padStart(2, '0');
+      b.querySelector('.doc-title').textContent = doc.title;
+      b.querySelector('.doc-sum').textContent = doc.sum;
+      b.addEventListener('click', () => request(() => openDoc(doc)));
+      b.addEventListener('pointerenter', () => { listHover = bookOf.get(doc); kick(); });
+      b.addEventListener('pointerleave', () => { listHover = null; kick(); });
+      b.addEventListener('focus', () => { listHover = bookOf.get(doc); kick(); });
+      b.addEventListener('blur', () => { listHover = null; kick(); });
+      doc.btn = b; docList.appendChild(li);
+    });
+  }
+  renderDocs(null);
+
+  const state = { cat: -1, doc: null };
+  let busy = false, queued = null;
+  function request(fn) { if (busy) { queued = fn; return; } run(fn); }
+  async function run(fn) {
+    busy = true;
+    try { await fn(); } catch (e) { console.error(e); }
+    busy = false;
+    if (queued) { const q = queued; queued = null; run(q); }
+  }
+
+  async function selectCategory(i, { camera: moveCam = true } = {}) {
+    if (state.doc) await closeDoc({ toShelf: false });
+    if (state.cat !== i) {
+      state.cat = i;
+      cats.forEach(c => c.btn.setAttribute('aria-current', String(c.idx === i)));
+      renderDocs(cats[i]);
+      docList.scrollTop = 0;
+      cats[i].btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    if (moveCam && !(view.kind === 'shelf' && view.cat === i)) await moveCamera({ kind: 'shelf', cat: i });
+  }
+  async function toOverview() {
+    if (state.doc) await closeDoc({ toShelf: false });
+    await moveCamera({ kind: 'overview' }, 1500);
+  }
+
+  /* ── 책 꺼내기 → 책상에 펼치기 → 읽기 ── */
+  const reader = $('#reader'), rdFrame = reader.querySelector('.rd-frame'), iframe = $('#rd-frame');
+  const bez = (a, b, c, t, out) => out.set(0, 0, 0).addScaledVector(a, (1 - t) ** 2).addScaledVector(b, 2 * (1 - t) * t).addScaledVector(c, t * t);
+  function homeWorld(book) {
+    const shelf = book.parent.isScene ? shelves[book.userData.doc.cat].group : book.parent;
+    const o = new THREE.Object3D(); shelf.add(o);
+    o.position.copy(book.userData.home).add(new Vector3(0, 0.012, 0.42)); o.rotation.y = book.userData.homeRot;
+    o.updateMatrixWorld(true);
+    const pos = new Vector3(), quat = new Quaternion(); o.getWorldPosition(pos); o.getWorldQuaternion(quat);
+    shelf.remove(o);
+    return { pos, quat, shelf };
+  }
+  function shiftStackAbove(book, dy, dur) {
+    const st = book.userData.stack, k = st.items.indexOf(book);
+    const above = st.items.slice(k + 1);
+    return Promise.all(above.map((b, j) => { const y0 = b.userData.home.y; return sleep(j * 60).then(() => tween(dur, t => { b.userData.home.y = y0 + dy * t; }, ease.in)); }));
+  }
+
+  async function openDoc(doc, { push = true } = {}) {
+    if (state.doc === doc) return showReader(doc);
+    if (state.doc) await closeDoc({ toShelf: false });
+    if (state.cat !== doc.cat) await selectCategory(doc.cat, { camera: false });
+    const book = bookOf.get(doc);
+    state.doc = doc;
+    cats[doc.cat].docs.forEach(d => d.btn?.setAttribute('aria-current', String(d === doc)));
+    hideTip();
+    if (push) history.pushState({ read: doc.href }, '', '#read=' + encodeURIComponent(doc.href));
+    prepareReader(doc);
+    if (!(view.kind === 'shelf' && view.cat === doc.cat)) await moveCamera({ kind: 'shelf', cat: doc.cat }, 1100);
+
+    // 1) 책장에서 앞으로 빼낸다. 위에 쌓인 책은 내려앉는다.
+    const ud = book.userData; ud.inShelf = false; ud.hoverTarget = 0;
+    const p0 = book.position.clone(), pOut = ud.home.clone().add(new Vector3(0, 0.012, 0.42));
+    await tween(420, k => book.position.lerpVectors(p0, pOut, k), ease.out);
+    shiftStackAbove(book, -(BT + 0.001), 260);
+    // 2) 책상 위로 날아가 내려앉는다.
+    scene.attach(book);
+    const s = book.position.clone(), qs = book.quaternion.clone();
+    const e = new Vector3(-BW / 2, DESK_TOP, DESK_Z + 0.02), qe = new Quaternion();
+    const c = s.clone().lerp(e, 0.5); c.y = Math.max(s.y, e.y) + 0.75;
+    const camDone = moveCamera({ kind: 'desk' }, 1500);
+    await tween(1250, k => { bez(s, c, e, k, book.position); book.quaternion.slerpQuaternions(qs, qe, ease.io(Math.min(1, k * 1.25))); });
+    await camDone;
+    // 3) 표지를 넘긴다.
+    await tween(750, k => { ud.pivot.rotation.z = Math.PI * (1 - k); ud.pivot.position.y = HT + Math.sin(k * Math.PI) * 0.01; });
+    await showReader(doc, book);
+  }
+
+  async function closeDoc({ toShelf = true } = {}) {
+    const doc = state.doc; if (!doc) return;
+    const book = bookOf.get(doc), ud = book.userData;
+    await hideReader(book);
+    if (history.state && history.state.read) history.replaceState(null, '', location.pathname + location.search);
+    await tween(600, k => { ud.pivot.rotation.z = Math.PI * k; });
+    const { pos: outPos, quat: outQuat, shelf } = homeWorld(book);
+    const camDone = toShelf ? moveCamera({ kind: 'shelf', cat: doc.cat }, 1400) : Promise.resolve();
+    const s = book.position.clone(), qs = book.quaternion.clone();
+    const c = s.clone().lerp(outPos, 0.5); c.y = Math.max(s.y, outPos.y) + 0.75;
+    const raise = sleep(700).then(() => shiftStackAbove(book, BT + 0.001, 260));
+    await tween(1150, k => { bez(s, c, outPos, k, book.position); book.quaternion.slerpQuaternions(qs, outQuat, ease.io(Math.min(1, k * 1.2))); });
+    await raise;
+    shelf.attach(book);
+    const p1 = book.position.clone();
+    book.rotation.set(0, ud.homeRot, 0);
+    await tween(380, k => book.position.lerpVectors(p1, ud.home, k), ease.out);
+    ud.inShelf = true;
+    cats[doc.cat].docs.forEach(d => d.btn?.setAttribute('aria-current', 'false'));
+    state.doc = null;
+    await camDone;
+    doc.btn?.focus({ preventScroll: true });
+  }
+
+  function prepareReader(doc) {
+    $('#rd-cat').textContent = `${cats[doc.cat].name} · 第${doc.idx + 1}冊`;
+    $('#rd-title').textContent = doc.title;
+    const nt = $('#rd-newtab'); nt.href = doc.url;
+    const ext = $('#rd-ext'), wait = $('#rd-wait');
+    if (doc.external) {
+      iframe.hidden = true; ext.hidden = false; wait.hidden = true;
+      $('#rd-ext-link').href = doc.url; nt.hidden = true;
+    } else {
+      iframe.hidden = false; ext.hidden = true; wait.hidden = false; nt.hidden = false;
+      iframe.title = doc.title;
+      iframe.onload = () => { if (frameHref() !== 'about:blank') wait.hidden = true; };
+      setFrame(doc.url);
+    }
+  }
+  /* iframe의 src를 바꾸면 브라우저 기록에 항목이 쌓여 '뒤로'가 iframe 안에서 소비된다.
+     location.replace()로 이동해 기록을 남기지 않는다. */
+  function setFrame(url) {
+    try { iframe.contentWindow.location.replace(url); } catch { iframe.src = url; }
+  }
+  function frameHref() {
+    try { return iframe.contentWindow.location.href; } catch { return ''; }
+  }
+  function bookRect(book) {     // 펼친 책이 화면에서 차지하는 사각형
+    const b = new THREE.Box3().setFromObject(book), r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+    for (let i = 0; i < 8; i++) {
+      const v = new Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+      const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+      r.x0 = Math.min(r.x0, x); r.y0 = Math.min(r.y0, y); r.x1 = Math.max(r.x1, x); r.y1 = Math.max(r.y1, y);
+    }
+    return r;
+  }
+  function flip(book) {
+    const f = rdFrame.getBoundingClientRect(), r = bookRect(book);
+    return `translate(${r.x0 - f.left}px, ${r.y0 - f.top}px) scale(${Math.max(0.05, (r.x1 - r.x0) / f.width)}, ${Math.max(0.05, (r.y1 - r.y0) / f.height)})`;
+  }
+  async function showReader(doc, book = bookOf.get(doc)) {
+    root.classList.add('reading'); reader.classList.add('open');
+    applyOffset();
+    if (!reduced) {
+      await rdFrame.animate([{ transform: flip(book), opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished;
+      reader.animate([{ background: 'rgba(10,6,3,0)' }, { background: 'rgba(10,6,3,.28)' }], { duration: 300 });
+    }
+    $('#rd-close').focus({ preventScroll: true });
+    paused = true;
+  }
+  async function hideReader(book) {
+    paused = false; kick();
+    if (!reader.classList.contains('open')) return;
+    if (!reduced) await rdFrame.animate([{ transform: 'none', opacity: 1 }, { transform: flip(book), opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)' }).finished;
+    reader.classList.remove('open'); root.classList.remove('reading');
+    applyOffset();
+    iframe.onload = null; setFrame('about:blank');
+  }
+  /* 닫기는 기록에 의존하지 않고 바로 닫는다. 문서 안에서 목차(#) 링크를 눌러
+     iframe 기록이 생겨도 한 번에 닫힌다. 주소의 #read=는 closeDoc이 지운다. */
+  function requestClose() { request(() => closeDoc()); }
+  $('#rd-close').addEventListener('click', requestClose);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && state.doc) requestClose(); });
+  addEventListener('popstate', e => {
+    const href = e.state?.read;
+    if (href) { const d = allDocs.find(x => x.href === href); if (d) request(() => openDoc(d, { push: false })); }
+    else if (state.doc) request(() => closeDoc());
+  });
+  $('#to-overview').addEventListener('click', () => request(toOverview));
+  $('#to-list').addEventListener('click', () => { root.classList.add('list-mode'); paused = true; scrollTo(0, 0); $('#back3d').focus(); });
+  $('#back3d').addEventListener('click', () => { root.classList.remove('list-mode'); paused = !!state.doc; onResize(); kick(); });
+
+  /* ── 3D 안에서 가리키고 누르기 ── */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('#tip');
+  let pointer = null, hoverBook = null, hoverShelf = -1, listHover = null, downAt = null;
+  const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+  function pick(x, y) {
+    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hb = ray.intersectObjects(allBooks.filter(b => b.userData.inShelf), true)[0];
+    if (hb) { let o = hb.object; while (o && !o.userData.doc) o = o.parent; if (o) return { book: o }; }
+    const hs = ray.intersectObjects(shelfHits, false)[0];
+    return hs ? { shelf: hs.object.userData.shelfOf } : {};
+  }
+  function showTip(book, x, y) {
+    const d = book.userData.doc;
+    tip.innerHTML = '<strong></strong><span></span>';
+    tip.firstChild.textContent = d.title; tip.lastChild.textContent = '눌러서 책상에 펼치기';
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(innerWidth - w - 8, x + 16) + 'px';
+    tip.style.top = Math.max(8, y - h - 12) + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointermove', e => {
+    pointer = { x: e.clientX, y: e.clientY, type: e.pointerType };
+    if (e.pointerType === 'mouse') { parallax.tx = (e.clientX / innerWidth - 0.5); parallax.ty = (e.clientY / innerHeight - 0.5); }
+    kick();
+  });
+  canvas.addEventListener('pointerleave', () => { pointer = null; hoverBook = null; hideTip(); canvas.style.cursor = ''; kick(); });
+  canvas.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || state.doc) return;
+    const p = pick(e.clientX, e.clientY);
+    if (p.book) request(() => openDoc(p.book.userData.doc));
+    else if (p.shelf !== undefined) request(() => selectCategory(p.shelf));
+  });
+  function updateHover() {
+    hoverBook = null; hoverShelf = -1;
+    if (pointer && !busy && !state.doc && pointer.type === 'mouse') {
+      const p = pick(pointer.x, pointer.y);
+      hoverBook = p.book || null; hoverShelf = p.shelf ?? -1;
+      canvas.style.cursor = hoverBook || hoverShelf >= 0 ? 'pointer' : '';
+      if (hoverBook) showTip(hoverBook, pointer.x, pointer.y); else hideTip();
+    }
+  }
+
+  /* ── 렌더 루프: 읽는 동안·목록 보기·탭 숨김일 때는 멈춘다 ── */
+  let paused = false, running = false, last = performance.now(), needHover = true;
+  const camPose = new Vector3(), camRight = new Vector3(), up = new Vector3(0, 1, 0);
+  function kick() { needHover = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    runTweens(now);
+    if (needHover) { updateHover(); needHover = false; }
+    let animating = tweens.size > 0;
+    for (const b of allBooks) {                 // 가리킨 책은 조금 앞으로 나오고 은은하게 빛난다.
+      const ud = b.userData; if (!ud.inShelf) continue;
+      const target = (b === hoverBook || b === listHover) ? 1 : 0;
+      ud.hover += (target - ud.hover) * Math.min(1, dt * 12);
+      if (Math.abs(target - ud.hover) > 0.002) animating = true;
+      b.position.set(ud.home.x, ud.home.y, ud.home.z + ud.hover * 0.06);
+      for (const m of ud.mats) m.emissiveIntensity = ud.hover * 0.22;
+    }
+    parallax.x += (parallax.tx - parallax.x) * Math.min(1, dt * 3); parallax.y += (parallax.ty - parallax.y) * Math.min(1, dt * 3);
+    if (Math.abs(parallax.tx - parallax.x) + Math.abs(parallax.ty - parallax.y) > 0.001) animating = true;
+    camRight.subVectors(cam.target, cam.pos).cross(up).normalize();
+    const pk = view.kind === 'desk' ? 0.03 : 0.16;
+    camPose.copy(cam.pos).addScaledVector(camRight, parallax.x * pk).addScaledVector(up, -parallax.y * pk * 0.6);
+    camera.position.copy(camPose); camera.lookAt(cam.target);
+
+    const t = now / 1000;                         // 촛불과 먼지는 계속 살아 있게.
+    lampLight.intensity = 1.3 + Math.sin(t * 9) * 0.12 + Math.sin(t * 23.7) * 0.08;
+    flame.scale.y = 2.3 + Math.sin(t * 13) * 0.18;
+    if (!reduced) {
+      const p = dustGeo.attributes.position.array;
+      for (let i = 0; i < DUST; i++) { p[i * 3 + 1] += Math.sin(t * 0.3 + dustSeed[i]) * 0.0006 + 0.0002; if (p[i * 3 + 1] > 3.8) p[i * 3 + 1] = 0.3; p[i * 3] += Math.cos(t * 0.2 + dustSeed[i]) * 0.0004; }
+      dustGeo.attributes.position.needsUpdate = true;
+      animating = true;
+    }
+    renderer.render(scene, camera);
+    const keep = !document.hidden && !root.classList.contains('list-mode') && (!paused || tweens.size > 0) && (animating || pointer);
+    if (keep) requestAnimationFrame(loop); else running = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+
+  function onResize() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    applyOffset();
+    if (!camTween || tweens.size === 0) { const p = viewPose(view); cam.pos.copy(p.pos); cam.target.copy(p.target); }
+    kick();
+  }
+  addEventListener('resize', onResize);
+
+  /* ── 시작 ── */
+  root.classList.add('is-3d'); root.classList.remove('boot3d');
+  renderer.setSize(innerWidth, innerHeight, false);
+  applyOffset();
+  const startPose = viewPose({ kind: 'overview' });
+  cam.target.copy(startPose.target);
+  cam.pos.copy(startPose.pos).add(new Vector3(0, 0.8, 3.5));
+  kick();
+  moveCamera({ kind: 'overview' }, 2200);
+  const m = location.hash.match(/^#read=(.+)$/);
+  if (m) {
+    const href = decodeURIComponent(m[1]), d = allDocs.find(x => x.href === href);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (d) request(async () => { await sleep(reduced ? 0 : 900); await openDoc(d); });
+  }
+  window.__kyu = { scene, camera, state, openDoc: d => request(() => openDoc(d)), allDocs, selectCategory: i => request(() => selectCategory(i)), requestClose };
+}
+</script>
 </body>
 </html>

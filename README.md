@@ -19,7 +19,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | 경로 | 내용 |
 | --- | --- |
 | `ai/` | AI 도구와 모델: 코딩 에이전트, 로컬 AI 모델 선택, 오프라인 음성 인식(STT)·합성(TTS) |
-| `computer_science/` | 소프트웨어 아키텍처, 네트워크·인프라, 관측성, 로그 레벨, 병렬 처리 성능 모델 |
+| `computer_science/` | 소프트웨어 아키텍처, 네트워크·인프라, 관측성, 로그 레벨, 병렬 처리 성능 모델, Rust |
 | `hardware/` | 보드·카메라 등 하드웨어 선택과 구성(CCTV), 제어의 기초(PID) |
 | `system_engineering/` | 시스템 엔지니어링 운영: 장애 등급, 시스템 모니터링 |
 | `index.html` | GitHub Pages 목차 페이지 (루트에 유지) |
@@ -30,7 +30,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 ## 저장소의 성격
 
 - 기술 참고 자료, 학습 가이드와 기획 문서를 모아 두는 저장소입니다. 문서에는 구조도, 비교표, 명령어·설정·의사 코드 예제가 포함됩니다.
-- 현재 자료는 한국어로 작성된 **HTML 가이드 22개와 Markdown 기획서 1개**입니다. 이 README는 전체 자료의 목차를 제공합니다.
+- 현재 자료는 한국어로 작성된 **HTML 가이드 23개와 Markdown 기획서 1개**입니다. 이 README는 전체 자료의 목차를 제공합니다.
 - HTML의 스타일, 스크립트와 SVG 도식은 각 파일 안에 포함되어 있습니다. 글꼴은 외부 Google Fonts를 사용하며, 일부 문서에는 단계별 도식 재생·검색·복사 같은 상호작용이 있습니다.
 - 문서를 열기 위한 빌드나 서버는 필요하지 않습니다. 별도의 빌드 설정, 자동 테스트나 배포 스크립트는 없습니다.
 
@@ -59,6 +59,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | [computer_science/opentelemetry-jaeger.html](./computer_science/opentelemetry-jaeger.html) | OpenTelemetry + Jaeger | 계측·문맥 전파·OTLP 수집과 Jaeger의 Trace 저장·조회, 샘플링·운영을 설명한 가이드 |
 | [computer_science/amdahl-and-gustafson-laws.html](./computer_science/amdahl-and-gustafson-laws.html) | 암달·구스타프손의 법칙 | 작업량을 고정하는 암달의 법칙과 실행 시간을 고정하는 구스타프손의 법칙을 식 유도, 100분 기준 예시, 계산 모형으로 비교한 학습 가이드 |
 | [computer_science/software-log-levels.html](./computer_science/software-log-levels.html) | 소프트웨어 로그 레벨 | TRACE부터 FATAL까지 로그 레벨의 의미와 출력 설정, 로그 작성·수집·조회, 운영 정책과의 연결을 개발자·System Engineer·SRE용으로 설명한 안내서 |
+| [computer_science/rust-learning-guide.html](./computer_science/rust-learning-guide.html) | Rust 학습 가이드 | 소유권·빌림·타입과 오류 처리부터 Cargo와 첫 프로젝트까지 익히는 Rust 입문 가이드 |
 | [system_engineering/system-engineering-incident-priority.html](./system_engineering/system-engineering-incident-priority.html) | P0–P4 장애 등급과 모니터링 | 사용자 영향에서 출발해 P0–P4 등급을 정하는 방법과 알림 설계, 대응·에스컬레이션, SLO와의 연결을 System Engineer 입문자용으로 정리한 교육용 안내서 |
 | [linux-command-game-experience-plan.ko.md](./linux-command-game-experience-plan.ko.md) | 리눅스 명령어 학습 게임 기획 | 기록 정거장 복구를 통해 파일·경로·명령 선택과 결과 확인을 배우는 게임의 경험 기획서 |
 

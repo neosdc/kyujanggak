@@ -382,10 +382,15 @@ const cats = [...document.querySelectorAll('#catalog section')].map((sec, ci) =>
 });
 const allDocs = cats.flatMap(c => c.docs);
 
-/* 분류별 표지 색과 현판 한자. 모르는 분류는 순서대로 색을 돌려 쓰고 한자는 생략한다. */
+/* 분류별 표지 색과 현판 한자. 한자 뒤에 그 글자의 한글 음을 붙여 쓴다(人인工공…).
+   모르는 분류는 순서대로 색을 돌려 쓰고 한자는 생략한다. */
 const COVERS = ['#2d3f60', '#c29a48', '#7d4b2f', '#8b3428', '#4d6a4b', '#5b4a6e'];
-const HANJA = { 'AI': '人工知能', 'Computer Science': '電算學', 'Hardware': '機器', 'System Engineering': '運營', '기획 문서': '企劃' };
-cats.forEach((c, i) => { c.cover = COVERS[i % COVERS.length]; c.hanja = HANJA[c.name] || ''; });
+const HANJA = { 'AI': '人인工공知지能능', 'Computer Science': '電전算산學학', 'Hardware': '機기器기', 'System Engineering': '運운營영', '기획 문서': '企기劃획' };
+cats.forEach((c, i) => {
+  c.cover = COVERS[i % COVERS.length];
+  const pairs = (HANJA[c.name] || '').match(/../g) || [];
+  c.hanja = pairs.map(p => ({ han: p[0], ko: p[1] }));
+});
 
 function hasWebGL() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
@@ -394,7 +399,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function loadFonts() {
   if (!document.fonts) return;
-  const text = [...new Set((cats.map(c => c.name + c.hanja + c.desc).join('') + allDocs.map(d => d.title + d.sum).join('') + '奎章閣之寶藏第冊권0123456789·펼쳐읽는중').split(''))].join('');
+  const text = [...new Set((cats.map(c => c.name + (HANJA[c.name] || '') + c.desc).join('') + allDocs.map(d => d.title + d.sum).join('') + '奎章閣之寶藏第冊권0123456789·펼쳐읽는중').split(''))].join('');
   try {
     await Promise.race([
       Promise.all([document.fonts.load(`700 40px "Noto Serif KR"`, text), document.fonts.load(`500 40px "Noto Serif KR"`, text)]),
@@ -688,18 +693,28 @@ function start(THREE) {
   const LEVELS = [0.32, 0.72, 1.12, 1.52], COLS = [-0.38, 0, 0.38];
   function plaqueTex(cat, count) {
     return canvasTex(1024, 300, (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1d2638'); gr.addColorStop(1, '#121826');
-      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      // 바탕은 패널의 분류 색(cat.cover)과 같게. 밝은 바탕이면 글자를 먹색으로 바꾼다.
+      g.fillStyle = cat.cover; g.fillRect(0, 0, w, h);
+      const [r, gg, b] = [1, 3, 5].map(i => parseInt(cat.cover.slice(i, i + 2), 16));
+      const light = 0.299 * r + 0.587 * gg + 0.114 * b > 140;
+      const ink = light ? '#24140c' : '#ecc983', sub = light ? '#3d2a1c' : '#e6d6b4';
       g.strokeStyle = '#8c2f22'; g.lineWidth = 22; g.strokeRect(11, 11, w - 22, h - 22);
       g.strokeStyle = '#2f6b5e'; g.lineWidth = 8; g.strokeRect(26, 26, w - 52, h - 52);
       g.strokeStyle = '#d9b46a'; g.lineWidth = 3; g.strokeRect(36, 36, w - 72, h - 72);
-      g.fillStyle = '#e8c47c'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (cat.hanja) {
-        g.font = `700 ${cat.hanja.length > 3 ? 96 : 116}px ${SERIF}`; g.fillText(cat.hanja.split('').join(' '), w / 2, h * 0.43);
-        g.font = `500 38px ${SERIF}`; g.fillStyle = '#d9c8a4'; g.fillText(`${cat.name} · ${count}권`, w / 2, h * 0.78);
+      g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (cat.hanja.length) {
+        // 한자 한 글자마다 바로 아래에 작은 한글 음을 단다.
+        const fs = cat.hanja.length > 3 ? 92 : 104, step = fs * 1.6;
+        const x0 = w / 2 - step * (cat.hanja.length - 1) / 2;
+        cat.hanja.forEach(({ han, ko }, i) => {
+          const x = x0 + i * step;
+          g.fillStyle = ink; g.font = `700 ${fs}px ${SERIF}`; g.fillText(han, x, h * 0.33);
+          g.fillStyle = sub; g.font = `700 40px ${SERIF}`; g.fillText(ko, x, h * 0.33 + fs * 0.5 + 30);
+        });
+        g.font = `500 26px ${SERIF}`; g.fillStyle = sub; g.globalAlpha = 0.8; g.fillText(`${cat.name} · ${count}권`, w / 2, h * 0.83); g.globalAlpha = 1;
       } else {
         g.font = `700 86px ${SERIF}`; g.fillText(cat.name, w / 2, h * 0.44);
-        g.font = `500 38px ${SERIF}`; g.fillStyle = '#d9c8a4'; g.fillText(`${count}권`, w / 2, h * 0.78);
+        g.font = `500 38px ${SERIF}`; g.fillStyle = sub; g.fillText(`${count}권`, w / 2, h * 0.78);
       }
     });
   }
@@ -722,7 +737,7 @@ function start(THREE) {
     box(SW - POST * 2, 0.02, SD - 0.02, boardWood, 0, 0.04, 0, g);
     const count = cat.docs.length;
     const pl = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.3, 0.04),
-      [shelfWood, shelfWood, shelfWood, shelfWood, std({ map: plaqueTex(cat, count), roughness: 0.55, emissive: new Color('#e8c47c'), emissiveIntensity: 0 }), shelfWood]);
+      [shelfWood, shelfWood, shelfWood, shelfWood, new THREE.MeshBasicMaterial({ map: plaqueTex(cat, count), toneMapped: false }), shelfWood]);
     pl.position.set(0, SH + 0.24, SD / 2 - 0.06); pl.rotation.x = -6 * DEG; pl.castShadow = true; inkEdges(pl);
     g.add(pl);
     for (const sx of [-0.42, 0.42]) box(0.03, 0.12, 0.03, shelfWood, sx, SH + 0.08, SD / 2 - 0.06, g);
@@ -1009,7 +1024,6 @@ function start(THREE) {
     if (state.cat !== i) {
       state.cat = i;
       cats.forEach(c => c.btn.setAttribute('aria-current', String(c.idx === i)));
-      shelves.forEach((s, j) => { s.group.userData.plaque.material[4].emissiveIntensity = j === i ? 0.08 : 0; });
       renderDocs(cats[i]);
       docList.scrollTop = 0;
       cats[i].btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1104,9 +1118,17 @@ function start(THREE) {
     } else {
       iframe.hidden = false; ext.hidden = true; wait.hidden = false; nt.hidden = false;
       iframe.title = doc.title;
-      iframe.onload = () => { if (iframe.src !== 'about:blank') wait.hidden = true; };
-      iframe.src = doc.url;
+      iframe.onload = () => { if (frameHref() !== 'about:blank') wait.hidden = true; };
+      setFrame(doc.url);
     }
+  }
+  /* iframe의 src를 바꾸면 브라우저 기록에 항목이 쌓여 '뒤로'가 iframe 안에서 소비된다.
+     location.replace()로 이동해 기록을 남기지 않는다. */
+  function setFrame(url) {
+    try { iframe.contentWindow.location.replace(url); } catch { iframe.src = url; }
+  }
+  function frameHref() {
+    try { return iframe.contentWindow.location.href; } catch { return ''; }
   }
   function bookRect(book) {     // 펼친 책이 화면에서 차지하는 사각형
     const b = new THREE.Box3().setFromObject(book), r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
@@ -1137,12 +1159,11 @@ function start(THREE) {
     if (!reduced) await rdFrame.animate([{ transform: 'none', opacity: 1 }, { transform: flip(book), opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)' }).finished;
     reader.classList.remove('open'); root.classList.remove('reading');
     applyOffset();
-    iframe.onload = null; iframe.src = 'about:blank';
+    iframe.onload = null; setFrame('about:blank');
   }
-  function requestClose() {
-    if (history.state && history.state.read) history.back();
-    else request(() => closeDoc());
-  }
+  /* 닫기는 기록에 의존하지 않고 바로 닫는다. 문서 안에서 목차(#) 링크를 눌러
+     iframe 기록이 생겨도 한 번에 닫힌다. 주소의 #read=는 closeDoc이 지운다. */
+  function requestClose() { request(() => closeDoc()); }
   $('#rd-close').addEventListener('click', requestClose);
   addEventListener('keydown', e => { if (e.key === 'Escape' && state.doc) requestClose(); });
   addEventListener('popstate', e => {
@@ -1217,10 +1238,6 @@ function start(THREE) {
       b.position.set(ud.home.x, ud.home.y, ud.home.z + ud.hover * 0.06);
       for (const m of ud.mats) m.emissiveIntensity = ud.hover * 0.22;
     }
-    shelves.forEach((s, j) => {
-      const m = s.group.userData.plaque.material[4], t = j === state.cat ? 0.08 : j === hoverShelf ? 0.05 : 0;
-      if (Math.abs(m.emissiveIntensity - t) > 0.002) { m.emissiveIntensity += (t - m.emissiveIntensity) * Math.min(1, dt * 8); animating = true; }
-    });
     parallax.x += (parallax.tx - parallax.x) * Math.min(1, dt * 3); parallax.y += (parallax.ty - parallax.y) * Math.min(1, dt * 3);
     if (Math.abs(parallax.tx - parallax.x) + Math.abs(parallax.ty - parallax.y) > 0.001) animating = true;
     camRight.subVectors(cam.target, cam.pos).cross(up).normalize();

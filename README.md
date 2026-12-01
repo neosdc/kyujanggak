@@ -42,7 +42,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | [ai/offline-tts-guide.html](./ai/offline-tts-guide.html) | 오프라인 TTS 선택 | 작은 보드에서 네트워크 없이 한국어·영어 음성을 출력하기 위한 음성 합성(TTS) 모델 선택 노트 |
 | [ai/local-ai-guide.html](./ai/local-ai-guide.html) | 로컬 AI 모델 선택 | Ollama·ComfyUI·Qwen3-TTS의 역할, 로컬 테스트에서 응답을 확인한 모델과 확장 후보, 공개 평가 3종·벤치마크 15개 점수 비교를 RAM 64GB·RTX 5070 Laptop 8GB 노트북 기준으로 정리한 가이드 |
 | [hardware/cctv-camera-guide.html](./hardware/cctv-camera-guide.html) | CCTV 카메라 선택 | ESP32-S3와 라즈베리파이 Zero 2 W를 후보로, NAS 녹화·실시간 시청·동작/물체 감지가 되는 저가 CCTV를 구성하는 방법을 비교한 노트 |
-| [hardware/pid-control.html](./hardware/pid-control.html) | PID 제어 | 목표와 현재의 차이를 보고 조작을 고치는 PID 제어에서 P·I·D의 역할을 자동차 정속 주행 비유와 계수 조절 모형으로 설명한 입문 가이드 |
+| [hardware/pid-control.html](./hardware/pid-control.html) | PID 제어 | 목표와 현재의 차이를 보고 조작을 고치는 PID 제어에서 P·I·D의 역할과 오차·적분·미분의 계산 방법을 자동차 정속 주행 비유와 계수 조절 모형(프리셋 포함)으로 설명하고 미분 킥·샘플링 주기·튜닝을 다룬 입문 가이드 |
 | [computer_science/architecture-guide.html](./computer_science/architecture-guide.html) | Monolith + 2-Tier + MVC | 화면과 업무 기능을 담은 하나의 클라이언트 프로그램이 별도 DB 서버에 직접 연결하는 구성을 설명한 학습 가이드 |
 | [computer_science/monolith-3-tier-spa-api.html](./computer_science/monolith-3-tier-spa-api.html) | Monolith + 3-Tier · SPA + API | 브라우저 SPA, 모놀리식 API 백엔드, DB의 책임과 요청 흐름을 설명한 학습 가이드 |
 | [computer_science/modular-monolith.html](./computer_science/modular-monolith.html) | Modular Monolith | 업무 모듈의 공개 계약·데이터 소유권·의존성 경계를 유지하면서 하나의 애플리케이션으로 배포하는 구조 |

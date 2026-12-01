@@ -1,0 +1,153 @@
+<!doctype html><html lang="ko" data-register="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>스도쿠 · 알고리즘 비교</title><meta name="description" content="빈칸에 1부터 9까지 넣습니다. 각 줄·열·3×3 상자에서 같은 숫자가 중복되지 않아야 합니다."><link rel="stylesheet" href="kit.css" data-ve-kit><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap"><style>
+:root,html[data-register]{color-scheme:dark;--bg:#11171c;--surface:#1a232b;--text:#e4e9ec;--text-dim:#b2bec7;--accent:#e3b96e;--accent-dim:#e3b96e1f;--border:#34414a;--border-bright:#8d9da8;--ok:#a6c9ac;--warn:#e3b96e;--risk:#e3a49c;--info:#95bdcf;--font-body:"Noto Sans KR","IBM Plex Sans",sans-serif;--font-display:"Noto Serif KR",Georgia,serif}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);word-break:keep-all;overflow-wrap:anywhere}main{width:min(100% - 40px,1040px);margin:auto;padding:30px 0 70px}header{margin:24px 0 28px}h1{font-size:clamp(1.9rem,4.2vw,3.1rem);line-height:1.35;max-width:24ch;letter-spacing:-.035em;margin:12px 0}h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.45}h3{line-height:1.5}.lead{font-size:1.1rem;line-height:1.8;max-width:65ch}.eyebrow,.meta{font:13px/1.7 var(--font-body);color:var(--text-dim)}.eyebrow{color:var(--accent);letter-spacing:.07em}.crumb{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.crumb a,a{color:var(--accent)}section{margin-top:72px;scroll-margin-top:88px}p,li{line-height:1.9}figure{margin:24px 0 32px}.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2);padding:20px;overflow-x:auto}svg.study{display:block;width:100%;min-width:680px;height:auto;max-height:420px}svg.study text{font-family:var(--font-body);fill:var(--text);font-size:17px}svg.study .hint{fill:var(--text-dim);font-size:15px}svg.study .signal{fill:var(--accent)}svg.study .box{fill:var(--bg);stroke:var(--border-bright);stroke-width:1.5}svg.study .line{stroke:var(--border-bright);fill:none;stroke-width:1.5}svg.study .hot{stroke:var(--accent);fill:none;stroke-width:3}svg.study .cell-on{fill:var(--accent-dim);stroke:var(--accent);stroke-width:2}figcaption{font-size:14px;line-height:1.85;color:var(--text-dim);margin-top:12px;max-width:75ch}.ve-cap{min-height:100px!important}.ve-cap li{font-size:17px!important;line-height:1.9!important;max-width:64ch}.ve-player{margin-top:20px;flex-wrap:wrap}.ve-player button{background:var(--surface);border:1px solid var(--border-bright);color:var(--text);border-radius:var(--r-1);padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}.ve-player input{accent-color:var(--accent);min-width:80px;max-width:100%}.ve-toc{background:var(--bg)!important;border-bottom:1px solid var(--border)}.ve-toc a{font-size:14px}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}.terms dt{font-weight:700;color:var(--accent);margin-bottom:6px}.terms dd{margin:0;font-size:15px;line-height:1.85;color:var(--text-dim)}.note{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2)}pre{max-width:100%;overflow-x:auto;white-space:pre;font-size:14px!important;background:var(--surface)!important;color:var(--text)!important}details{border-top:1px solid var(--border);padding:16px 0}summary{cursor:pointer;line-height:1.8;color:var(--accent)}.split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}.cost{font:17px/1.9 var(--font-body);padding:16px 0;border-top:1px solid var(--border)}.cost b{display:block;font-size:13px;color:var(--text-dim);font-weight:400}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0!important}.links li a{display:block;padding:14px 0;border-bottom:1px solid var(--border);line-height:1.7}.sources{border-top:1px solid var(--border);padding-top:24px}.sources p{font-size:14px;color:var(--text-dim)}.directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:0;list-style:none}.directory li{border-bottom:1px solid var(--border);padding:18px 0}.directory a{font-size:18px}.directory small{display:block;color:var(--text-dim);font-size:14px;margin-top:6px;line-height:1.8}.search{width:min(100%,600px);padding:14px;background:var(--surface);border:1px solid var(--border-bright);color:var(--text);font:inherit;border-radius:var(--r-1)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}[hidden]{display:none!important}@media(max-width:650px){main{width:calc(100% - 32px);padding-top:16px}.split,.terms,.links,.directory{grid-template-columns:1fr}.frame{padding:12px}section{margin-top:52px}.ve-cap{min-height:140px!important}.lead{font-size:1rem}svg.study{min-width:680px}.ve-player{gap:8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}@media print{.crumb,.ve-toc,.ve-player button,.ve-player input,.search{display:none}main{width:100%}.frame{break-inside:avoid}section{margin-top:36px}}
+main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,code,pre,kbd,samp,small,strong,em){color:var(--text)}main :is(code,pre,kbd,samp){background:var(--surface);color:var(--text)}main :is(a,summary){color:var(--accent)}main :is(.meta,.eyebrow,figcaption,small,.terms dd){color:var(--text-dim)}main .eyebrow,main .terms dt{color:var(--accent)}input::placeholder{color:var(--text-dim);opacity:1}button:disabled{opacity:1!important;color:var(--text-dim)!important;border-style:dashed!important}main button,main input{color:var(--text);background-color:var(--surface)}svg.study .cell-on{fill:#323533}
+@media screen {
+  main {
+    box-sizing: border-box;
+    width: min(100%, 1200px);
+    max-width: none;
+    min-width: 0;
+    padding-inline: clamp(16px, 4vw, 40px);
+  }
+  main > section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  main :is(h1, h2, h3) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  main h1 { font-size: clamp(1.85rem, 5vw, 3.1rem); }
+  main h2 { font-size: clamp(1.375rem, 3.4vw, 2rem); }
+  main > section > .eyebrow { margin: 0 0 10px; }
+  main > section > h2 { margin: 0 0 20px; }
+  main > section > p:not(.eyebrow) { max-width: 72ch; }
+  main :is(figure, .frame, .ve-player, .ve-cap, .split, .split > div) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media screen and (max-width: 650px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  main > section > h2 { margin-bottom: 16px; }
+}
+
+.topic-list { padding: 0; list-style: none; }
+.topic-list > li { border-top: 1px solid var(--border); padding: 16px 0; }
+.topic-list h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.5vw, 1.45rem); }
+.topic-list p { margin: 0 0 8px; }
+.topic-costs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.topic-costs > div { min-width: 0; }
+.topic-costs dt { font-size: .85rem; font-weight: 700; }
+.topic-costs dd { margin: 0; color: var(--text-dim); overflow-wrap: anywhere; }
+@media (max-width: 600px) { .topic-costs { grid-template-columns: 1fr; gap: 8px; } }
+</style></head><body>
+<main>
+<nav class="crumb" aria-label="상위 목차"><a href="../../index.html#algorithm" target="_top">← 규장각</a><a href="../index.html">모든 알고리즘 주제</a></nav>
+<header>
+<h1>스도쿠</h1>
+<p class="lead">빈칸에 1부터 9까지 넣습니다. 각 줄·열·3×3 상자에서 같은 숫자가 중복되지 않아야 합니다.</p>
+<p class="meta">알고리즘 9개</p>
+</header>
+<p>시간 복잡도는 입력 크기에 따라 계산량이 늘어나는 방식이고, 공간 복잡도는 계산에 필요한 저장 공간이 늘어나는 방식입니다. 최선·최악은 입력 크기가 같을 때 작업량이 가장 적거나 많은 경우입니다. 별도의 수치 경계가 없는 경우에는 구체적 입력 조건이나 비용에 영향을 주는 요인을 적었습니다. 평균·기대 시간과 원본의 시간 표기는 참고란에 있습니다.</p>
+<ul class="topic-list">
+  <li>
+    <h2><a href="../s-naive.html">단순 백트래킹</a></h2>
+    <p>왼쪽 위부터 빈칸을 차례로 채웁니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>첫 시도들이 모두 맞으면 되돌림 없이 빈칸 m개를 채웁니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 모순이 마지막 가까이 드러나 여러 숫자를 다시 시험합니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)  m=빈칸 수</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-mrv.html">최소 후보 우선(MRV)</a></h2>
+    <p>후보 숫자가 가장 적은 빈칸부터 채웁니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>전파나 후보 선택만으로 채울 수 있으면 분기하지 않습니다. 후보 계산 비용은 남습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 후보가 많고 제약 전파가 답을 확정하기 어렵습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)  (탐색 노드는 크게 줄어듦)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-prop.html">제약 전파 + 백트래킹</a></h2>
+    <p>후보가 하나뿐인 칸은 고민 없이 먼저 채우고, 그래도 안 풀릴 때만 가장 좁은 칸에서 갈라집니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>전파나 후보 선택만으로 채울 수 있으면 분기하지 않습니다. 후보 계산 비용은 남습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 후보가 많고 제약 전파가 답을 확정하기 어렵습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)  (대부분 거의 갈라지지 않음)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-hidden.html">숨은 유일 후보 전파</a></h2>
+    <p>후보가 하나뿐인 칸에 더해, &quot;이 줄에서 숫자 7이 들어갈 수 있는 칸이 한 곳뿐&quot;인 경우도 먼저 채웁니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>전파나 후보 선택만으로 채울 수 있으면 분기하지 않습니다. 후보 계산 비용은 남습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 후보가 많고 제약 전파가 답을 확정하기 어렵습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)  (대부분 거의 갈라지지 않음)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-dlx.html">춤추는 연결(DLX, 정확 덮개)</a></h2>
+    <p>스도쿠의 배치 후보가 네 제약을 덮도록 고르고 연결을 제거·복원하며 탐색합니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>선택 가능한 행이 하나인 제약만 연쇄적으로 만나면 되돌림을 피합니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>최악 지수적 · 후보가 많고 초기에 고른 행이 늦게 모순됩니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>탐색 분기 수에 의존, 최악 지수적</dd></div>
+      <div><dt>공간 복잡도</dt><dd>후보와 제약 연결 구조 필요</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-bits.html">비트마스크 순차 탐색</a></h2>
+    <p>단순 백트래킹처럼 왼쪽 위부터 채우지만, 줄·열·상자에 쓰인 숫자를 비트로 들고 다녀 들어갈 수 있는 숫자만 바로 골라 넣어 봅니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>첫 시도들이 모두 맞으면 되돌림 없이 빈칸 m개를 채웁니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 모순이 마지막 가까이 드러나 여러 숫자를 다시 시험합니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-pairs.html">쌍 후보(naked pairs) 전파</a></h2>
+    <p>같은 줄·열·상자에서 두 칸의 후보가 똑같이 두 숫자뿐이면, 그 두 숫자는 그 두 칸이 나눠 가지므로 같은 단위의 다른 칸 후보에서 지웁니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>전파나 후보 선택만으로 채울 수 있으면 분기하지 않습니다. 후보 계산 비용은 남습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(9^m) 규모의 탐색 상한 · 후보가 많고 제약 전파가 답을 확정하기 어렵습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>worst O(9^m)  (대부분 거의 갈라지지 않음)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-restart.html">확률적 재시작</a></h2>
+    <p>후보가 적은 칸부터 채우되 숫자를 무작위 순서로 넣어 봅니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>첫 탐색에서 적은 시도로 풀면 재시작을 하지 않습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>후보가 여럿인 퍼즐에서 여러 시도 한도를 소진할 수 있습니다. 이 방식의 별도 수치 경계는 상세 자료에 제시되어 있지 않습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>확률적  (운이 나쁜 갈림길을 일찍 버림)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(m)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../s-anneal.html">시뮬레이티드 어닐링</a></h2>
+    <p>상자마다 빠진 숫자를 아무렇게나 채운 뒤, 한 상자 안의 두 칸을 맞바꿔 줄·열 충돌 수를 줄여 갑니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>초기 채움에서 충돌이 없으면 교환을 바로 끝냅니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>교환으로 풀리지 않으면 원본은 한도 후 MRV 백트래킹으로 전환하므로 그 탐색도 포함됩니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>확률적  (보장 없음, 단계 수가 크게 흔들림)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(81)</dd></div>
+    </dl>
+  </li>
+</ul>
+<p><a href="../verification.html">서술 검증 기록과 외부 출처</a></p>
+</main></body></html>

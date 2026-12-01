@@ -1,0 +1,103 @@
+<!doctype html><html lang="ko" data-register="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>최소 신장 트리 · 알고리즘 비교</title><meta name="description" content="모든 정점을 잇는 선을 골라 총비용을 최소화합니다. 고리가 필요 없고 연결된 정점 V개에는 V−1개 간선이 남습니다."><link rel="stylesheet" href="kit.css" data-ve-kit><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap"><style>
+:root,html[data-register]{color-scheme:dark;--bg:#11171c;--surface:#1a232b;--text:#e4e9ec;--text-dim:#b2bec7;--accent:#e3b96e;--accent-dim:#e3b96e1f;--border:#34414a;--border-bright:#8d9da8;--ok:#a6c9ac;--warn:#e3b96e;--risk:#e3a49c;--info:#95bdcf;--font-body:"Noto Sans KR","IBM Plex Sans",sans-serif;--font-display:"Noto Serif KR",Georgia,serif}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);word-break:keep-all;overflow-wrap:anywhere}main{width:min(100% - 40px,1040px);margin:auto;padding:30px 0 70px}header{margin:24px 0 28px}h1{font-size:clamp(1.9rem,4.2vw,3.1rem);line-height:1.35;max-width:24ch;letter-spacing:-.035em;margin:12px 0}h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.45}h3{line-height:1.5}.lead{font-size:1.1rem;line-height:1.8;max-width:65ch}.eyebrow,.meta{font:13px/1.7 var(--font-body);color:var(--text-dim)}.eyebrow{color:var(--accent);letter-spacing:.07em}.crumb{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.crumb a,a{color:var(--accent)}section{margin-top:72px;scroll-margin-top:88px}p,li{line-height:1.9}figure{margin:24px 0 32px}.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2);padding:20px;overflow-x:auto}svg.study{display:block;width:100%;min-width:680px;height:auto;max-height:420px}svg.study text{font-family:var(--font-body);fill:var(--text);font-size:17px}svg.study .hint{fill:var(--text-dim);font-size:15px}svg.study .signal{fill:var(--accent)}svg.study .box{fill:var(--bg);stroke:var(--border-bright);stroke-width:1.5}svg.study .line{stroke:var(--border-bright);fill:none;stroke-width:1.5}svg.study .hot{stroke:var(--accent);fill:none;stroke-width:3}svg.study .cell-on{fill:var(--accent-dim);stroke:var(--accent);stroke-width:2}figcaption{font-size:14px;line-height:1.85;color:var(--text-dim);margin-top:12px;max-width:75ch}.ve-cap{min-height:100px!important}.ve-cap li{font-size:17px!important;line-height:1.9!important;max-width:64ch}.ve-player{margin-top:20px;flex-wrap:wrap}.ve-player button{background:var(--surface);border:1px solid var(--border-bright);color:var(--text);border-radius:var(--r-1);padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}.ve-player input{accent-color:var(--accent);min-width:80px;max-width:100%}.ve-toc{background:var(--bg)!important;border-bottom:1px solid var(--border)}.ve-toc a{font-size:14px}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}.terms dt{font-weight:700;color:var(--accent);margin-bottom:6px}.terms dd{margin:0;font-size:15px;line-height:1.85;color:var(--text-dim)}.note{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2)}pre{max-width:100%;overflow-x:auto;white-space:pre;font-size:14px!important;background:var(--surface)!important;color:var(--text)!important}details{border-top:1px solid var(--border);padding:16px 0}summary{cursor:pointer;line-height:1.8;color:var(--accent)}.split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}.cost{font:17px/1.9 var(--font-body);padding:16px 0;border-top:1px solid var(--border)}.cost b{display:block;font-size:13px;color:var(--text-dim);font-weight:400}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0!important}.links li a{display:block;padding:14px 0;border-bottom:1px solid var(--border);line-height:1.7}.sources{border-top:1px solid var(--border);padding-top:24px}.sources p{font-size:14px;color:var(--text-dim)}.directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:0;list-style:none}.directory li{border-bottom:1px solid var(--border);padding:18px 0}.directory a{font-size:18px}.directory small{display:block;color:var(--text-dim);font-size:14px;margin-top:6px;line-height:1.8}.search{width:min(100%,600px);padding:14px;background:var(--surface);border:1px solid var(--border-bright);color:var(--text);font:inherit;border-radius:var(--r-1)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}[hidden]{display:none!important}@media(max-width:650px){main{width:calc(100% - 32px);padding-top:16px}.split,.terms,.links,.directory{grid-template-columns:1fr}.frame{padding:12px}section{margin-top:52px}.ve-cap{min-height:140px!important}.lead{font-size:1rem}svg.study{min-width:680px}.ve-player{gap:8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}@media print{.crumb,.ve-toc,.ve-player button,.ve-player input,.search{display:none}main{width:100%}.frame{break-inside:avoid}section{margin-top:36px}}
+main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,code,pre,kbd,samp,small,strong,em){color:var(--text)}main :is(code,pre,kbd,samp){background:var(--surface);color:var(--text)}main :is(a,summary){color:var(--accent)}main :is(.meta,.eyebrow,figcaption,small,.terms dd){color:var(--text-dim)}main .eyebrow,main .terms dt{color:var(--accent)}input::placeholder{color:var(--text-dim);opacity:1}button:disabled{opacity:1!important;color:var(--text-dim)!important;border-style:dashed!important}main button,main input{color:var(--text);background-color:var(--surface)}svg.study .cell-on{fill:#323533}
+@media screen {
+  main {
+    box-sizing: border-box;
+    width: min(100%, 1200px);
+    max-width: none;
+    min-width: 0;
+    padding-inline: clamp(16px, 4vw, 40px);
+  }
+  main > section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  main :is(h1, h2, h3) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  main h1 { font-size: clamp(1.85rem, 5vw, 3.1rem); }
+  main h2 { font-size: clamp(1.375rem, 3.4vw, 2rem); }
+  main > section > .eyebrow { margin: 0 0 10px; }
+  main > section > h2 { margin: 0 0 20px; }
+  main > section > p:not(.eyebrow) { max-width: 72ch; }
+  main :is(figure, .frame, .ve-player, .ve-cap, .split, .split > div) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media screen and (max-width: 650px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  main > section > h2 { margin-bottom: 16px; }
+}
+
+.topic-list { padding: 0; list-style: none; }
+.topic-list > li { border-top: 1px solid var(--border); padding: 16px 0; }
+.topic-list h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.5vw, 1.45rem); }
+.topic-list p { margin: 0 0 8px; }
+.topic-costs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.topic-costs > div { min-width: 0; }
+.topic-costs dt { font-size: .85rem; font-weight: 700; }
+.topic-costs dd { margin: 0; color: var(--text-dim); overflow-wrap: anywhere; }
+@media (max-width: 600px) { .topic-costs { grid-template-columns: 1fr; gap: 8px; } }
+</style></head><body>
+<main>
+<nav class="crumb" aria-label="상위 목차"><a href="../../index.html#algorithm" target="_top">← 규장각</a><a href="../index.html">모든 알고리즘 주제</a></nav>
+<header>
+<h1>최소 신장 트리</h1>
+<p class="lead">모든 정점을 잇는 선을 골라 총비용을 최소화합니다. 고리가 필요 없고 연결된 정점 V개에는 V−1개 간선이 남습니다.</p>
+<p class="meta">알고리즘 4개</p>
+</header>
+<p>시간 복잡도는 입력 크기에 따라 계산량이 늘어나는 방식이고, 공간 복잡도는 계산에 필요한 저장 공간이 늘어나는 방식입니다. 최선·최악은 입력 크기가 같을 때 작업량이 가장 적거나 많은 경우입니다. 별도의 수치 경계가 없는 경우에는 구체적 입력 조건이나 비용에 영향을 주는 요인을 적었습니다. 평균·기대 시간과 원본의 시간 표기는 참고란에 있습니다.</p>
+<ul class="topic-list">
+  <li>
+    <h2><a href="../mst-kruskal.html">크러스칼</a></h2>
+    <p>간선을 가벼운 것부터 하나씩 보며, 양 끝이 아직 다른 덩어리에 있으면(분리 집합으로 확인) 트리에 넣습니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>싼 간선들만으로 빨리 연결되면 정렬 후 간선 확인을 일찍 끝냅니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(E log E) · 정렬할 간선이 많고 많은 간선을 확인해야 하는 경우입니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(E log E)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(V + E)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../mst-prim.html">프림</a></h2>
+    <p>정점 하나에서 시작해, 트리와 바깥을 잇는 간선 가운데 가장 가벼운 것을 우선순위 큐에서 꺼내 트리를 한 정점씩 키웁니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>간선이 드문 그래프에서는 대기열에 남는 후보가 적습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(E log V) · 간선이 많아 후보를 넣고 꺼내는 일이 반복됩니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(E log V)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(V + E)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../mst-boruvka.html">보루프카</a></h2>
+    <p>덩어리마다 바깥으로 나가는 가장 가벼운 간선을 동시에 하나씩 골라 한꺼번에 붙입니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(V+E) 규모 · 각 연결 요소가 고른 간선들로 한 차례에 모두 연결됩니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(E log V) · 연결 요소 수가 단계적으로 줄어 간선을 여러 차례 훑습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(E log V)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(V + E)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../mst-revdel.html">역삭제</a></h2>
+    <p>크러스칼을 거꾸로 합니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>이미 트리라면 제거 후보가 적습니다. 구현이 검사하는 연결 비용은 남습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(E(V+E)) · 많은 간선을 하나씩 지워 보고 각각 그래프가 이어져 있는지 검사합니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(E · (V + E))</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(V + E)</dd></div>
+    </dl>
+  </li>
+</ul>
+<p><a href="../verification.html">서술 검증 기록과 외부 출처</a></p>
+</main></body></html>

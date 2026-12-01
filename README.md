@@ -31,7 +31,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 ## 저장소의 성격
 
 - 기술 참고 자료, 학습 가이드와 기획 문서를 모아 두는 저장소입니다. 문서에는 구조도, 비교표, 명령어·설정·의사 코드 예제가 포함됩니다.
-- 현재 자료는 한국어로 작성된 **HTML 가이드 243개와 Markdown 기획서 1개**입니다. 이 README는 전체 자료의 목차를 제공합니다.
+- 현재 자료는 한국어로 작성된 **HTML 가이드 285개와 Markdown 기획서 1개**입니다. 이 README는 전체 자료의 목차를 제공합니다.
 - HTML의 스타일, 스크립트와 SVG 도식은 각 파일 안에 포함되어 있습니다. 글꼴은 외부 Google Fonts를 사용하며, 일부 문서에는 단계별 도식 재생·검색·복사 같은 상호작용이 있습니다.
 - 문서를 열기 위한 빌드나 서버는 필요하지 않습니다. 별도의 빌드 설정, 자동 테스트나 배포 스크립트는 없습니다.
 
@@ -284,7 +284,54 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | [algorithm/cw-dp2d.html](./algorithm/cw-dp2d.html) | 동전 조합 수 세기 · 표 동적 계획법(2차원) | 동전 종류를 하나씩 늘려 가며 "앞 i종류로 금액 a를 만드는 방법 수"를 표로 채웁니다. |
 | [algorithm/cw-dp1d.html](./algorithm/cw-dp1d.html) | 동전 조합 수 세기 · 1차원 배열 동적 계획법 | 표 대신 금액 배열 하나만 두고, 동전마다 작은 금액부터 dp[a] += dp[a − 동전]을 더해 갑니다. |
 
-알고리즘 해설의 편집용 HTML 원본 221개는 `algorithm/_sources/`에 있습니다. 원본과 출력 파일은 같은 설명의 두 형태이며 위 가이드 수에는 독자가 여는 출력 파일만 셉니다. 포함·제외 목록과 원본 지문은 `algorithm/catalog.json`에 있습니다.
+### 알고리즘 주제별 비교
+
+| 자료 | 분류 | 내용 |
+| --- | --- | --- |
+| [algorithm/topics/sort.html](./algorithm/topics/sort.html) | 정렬 비교 | 해설 24개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/maze.html](./algorithm/topics/maze.html) | 미로 만들기 비교 | 해설 11개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/queens.html](./algorithm/topics/queens.html) | N-퀸 비교 | 해설 7개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/sudoku.html](./algorithm/topics/sudoku.html) | 스도쿠 비교 | 해설 9개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/knap.html](./algorithm/topics/knap.html) | 배낭 채우기 비교 | 해설 11개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/coins.html](./algorithm/topics/coins.html) | 최소 동전 거스름돈 비교 | 해설 6개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/bins.html](./algorithm/topics/bins.html) | 상자 채우기 비교 | 해설 10개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/path.html](./algorithm/topics/path.html) | 길 찾기 비교 | 해설 14개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/lis.html](./algorithm/topics/lis.html) | 최장 증가 부분 수열 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/lcs.html](./algorithm/topics/lcs.html) | 최장 공통 부분 수열 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/edit.html](./algorithm/topics/edit.html) | 편집 거리 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/rod.html](./algorithm/topics/rod.html) | 막대 자르기 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/mcm.html](./algorithm/topics/mcm.html) | 행렬 곱셈 순서 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/budget.html](./algorithm/topics/budget.html) | 예산 배분 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/interval.html](./algorithm/topics/interval.html) | 겹치지 않는 작업 선택 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/mst.html](./algorithm/topics/mst.html) | 최소 신장 트리 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/apsp.html](./algorithm/topics/apsp.html) | 모든 쌍 최단 거리 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/topo.html](./algorithm/topics/topo.html) | 위상 정렬 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/scc.html](./algorithm/topics/scc.html) | 강연결 요소 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/assign.html](./algorithm/topics/assign.html) | 최소 비용 배정 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/maxflow.html](./algorithm/topics/maxflow.html) | 최대 유량 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/knight.html](./algorithm/topics/knight.html) | 기사의 여행 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/coloring.html](./algorithm/topics/coloring.html) | 그래프 색칠 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/hamilton.html](./algorithm/topics/hamilton.html) | 해밀턴 경로 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/subset.html](./algorithm/topics/subset.html) | 부분집합 합 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/perm.html](./algorithm/topics/perm.html) | 순열 생성 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/combo.html](./algorithm/topics/combo.html) | 조합 생성 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/puzzle8.html](./algorithm/topics/puzzle8.html) | 8퍼즐 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/bsearch.html](./algorithm/topics/bsearch.html) | 정렬된 배열 검색 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/strsearch.html](./algorithm/topics/strsearch.html) | 문자열 검색 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/hull.html](./algorithm/topics/hull.html) | 볼록 껍질 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/closest.html](./algorithm/topics/closest.html) | 가장 가까운 두 점 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/primes.html](./algorithm/topics/primes.html) | 소수 구하기 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/power.html](./algorithm/topics/power.html) | 나머지 거듭제곱 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/fib.html](./algorithm/topics/fib.html) | 피보나치 수 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/hash.html](./algorithm/topics/hash.html) | 해시 충돌 해결 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/huffman.html](./algorithm/topics/huffman.html) | 기호 부호화 비교 | 해설 4개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/lz.html](./algorithm/topics/lz.html) | 반복을 이용한 압축 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/ttt.html](./algorithm/topics/ttt.html) | 틱택토 수 읽기 비교 | 해설 5개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/life.html](./algorithm/topics/life.html) | 생명 게임 계산 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/traffic.html](./algorithm/topics/traffic.html) | 교차로 신호 제어 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+| [algorithm/topics/coinways.html](./algorithm/topics/coinways.html) | 동전 조합 수 세기 비교 | 해설 3개의 원리와 시간·공간 복잡도 |
+
+루트 서가의 알고리즘 분류에서는 42개 주제를 골라 각 알고리즘의 한 줄 설명과 시간·공간 복잡도를 비교할 수 있습니다. 알고리즘 해설의 편집용 HTML 원본 263개는 `algorithm/_sources/`에 있습니다. 원본과 출력 파일은 같은 설명의 두 형태이며 위 가이드 수에는 독자가 여는 출력 파일만 셉니다. 포함·제외 목록과 원본 지문은 `algorithm/catalog.json`에 있습니다.
 
 ## 참고
 

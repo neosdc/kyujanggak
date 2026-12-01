@@ -192,7 +192,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-a
     </ul>
   </section>
   <section id="algorithm">
-    <h2>알고리즘 <span class="count">42개 주제</span></h2>
+    <h2>알고리즘 <span class="count">42권</span></h2>
     <p class="desc">주제를 고르면 알고리즘의 설명과 시간·공간 복잡도를 비교할 수 있습니다.</p>
     <ul class="algorithm-topics">
       <li><a href="algorithm/topics/sort.html">
@@ -1171,7 +1171,7 @@ function start(THREE) {
     const b = li.firstChild;
     b.querySelector('.cat-swatch').style.background = cat.cover;
     b.querySelector('.cat-name').textContent = cat.name;
-    b.querySelector('.cat-count').textContent = cat.topicCount ? `${cat.topicCount}개 주제` : `${cat.docs.length}권`;
+    b.querySelector('.cat-count').textContent = `${cat.topicCount || cat.docs.length}권`;
     b.addEventListener('click', () => request(() => selectCategory(cat.idx)));
     cat.btn = b; catList.appendChild(li);
   });

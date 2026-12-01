@@ -1,0 +1,113 @@
+<!doctype html><html lang="ko" data-register="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>정렬된 배열 검색 · 알고리즘 비교</title><meta name="description" content="작은 값부터 정렬된 목록에서 원하는 값의 위치를 찾습니다. 없다면 없다는 결과를 냅니다."><link rel="stylesheet" href="kit.css" data-ve-kit><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap"><style>
+:root,html[data-register]{color-scheme:dark;--bg:#11171c;--surface:#1a232b;--text:#e4e9ec;--text-dim:#b2bec7;--accent:#e3b96e;--accent-dim:#e3b96e1f;--border:#34414a;--border-bright:#8d9da8;--ok:#a6c9ac;--warn:#e3b96e;--risk:#e3a49c;--info:#95bdcf;--font-body:"Noto Sans KR","IBM Plex Sans",sans-serif;--font-display:"Noto Serif KR",Georgia,serif}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);word-break:keep-all;overflow-wrap:anywhere}main{width:min(100% - 40px,1040px);margin:auto;padding:30px 0 70px}header{margin:24px 0 28px}h1{font-size:clamp(1.9rem,4.2vw,3.1rem);line-height:1.35;max-width:24ch;letter-spacing:-.035em;margin:12px 0}h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.45}h3{line-height:1.5}.lead{font-size:1.1rem;line-height:1.8;max-width:65ch}.eyebrow,.meta{font:13px/1.7 var(--font-body);color:var(--text-dim)}.eyebrow{color:var(--accent);letter-spacing:.07em}.crumb{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.crumb a,a{color:var(--accent)}section{margin-top:72px;scroll-margin-top:88px}p,li{line-height:1.9}figure{margin:24px 0 32px}.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2);padding:20px;overflow-x:auto}svg.study{display:block;width:100%;min-width:680px;height:auto;max-height:420px}svg.study text{font-family:var(--font-body);fill:var(--text);font-size:17px}svg.study .hint{fill:var(--text-dim);font-size:15px}svg.study .signal{fill:var(--accent)}svg.study .box{fill:var(--bg);stroke:var(--border-bright);stroke-width:1.5}svg.study .line{stroke:var(--border-bright);fill:none;stroke-width:1.5}svg.study .hot{stroke:var(--accent);fill:none;stroke-width:3}svg.study .cell-on{fill:var(--accent-dim);stroke:var(--accent);stroke-width:2}figcaption{font-size:14px;line-height:1.85;color:var(--text-dim);margin-top:12px;max-width:75ch}.ve-cap{min-height:100px!important}.ve-cap li{font-size:17px!important;line-height:1.9!important;max-width:64ch}.ve-player{margin-top:20px;flex-wrap:wrap}.ve-player button{background:var(--surface);border:1px solid var(--border-bright);color:var(--text);border-radius:var(--r-1);padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}.ve-player input{accent-color:var(--accent);min-width:80px;max-width:100%}.ve-toc{background:var(--bg)!important;border-bottom:1px solid var(--border)}.ve-toc a{font-size:14px}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}.terms dt{font-weight:700;color:var(--accent);margin-bottom:6px}.terms dd{margin:0;font-size:15px;line-height:1.85;color:var(--text-dim)}.note{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-2)}pre{max-width:100%;overflow-x:auto;white-space:pre;font-size:14px!important;background:var(--surface)!important;color:var(--text)!important}details{border-top:1px solid var(--border);padding:16px 0}summary{cursor:pointer;line-height:1.8;color:var(--accent)}.split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}.cost{font:17px/1.9 var(--font-body);padding:16px 0;border-top:1px solid var(--border)}.cost b{display:block;font-size:13px;color:var(--text-dim);font-weight:400}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0!important}.links li a{display:block;padding:14px 0;border-bottom:1px solid var(--border);line-height:1.7}.sources{border-top:1px solid var(--border);padding-top:24px}.sources p{font-size:14px;color:var(--text-dim)}.directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:0;list-style:none}.directory li{border-bottom:1px solid var(--border);padding:18px 0}.directory a{font-size:18px}.directory small{display:block;color:var(--text-dim);font-size:14px;margin-top:6px;line-height:1.8}.search{width:min(100%,600px);padding:14px;background:var(--surface);border:1px solid var(--border-bright);color:var(--text);font:inherit;border-radius:var(--r-1)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}[hidden]{display:none!important}@media(max-width:650px){main{width:calc(100% - 32px);padding-top:16px}.split,.terms,.links,.directory{grid-template-columns:1fr}.frame{padding:12px}section{margin-top:52px}.ve-cap{min-height:140px!important}.lead{font-size:1rem}svg.study{min-width:680px}.ve-player{gap:8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}@media print{.crumb,.ve-toc,.ve-player button,.ve-player input,.search{display:none}main{width:100%}.frame{break-inside:avoid}section{margin-top:36px}}
+main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,code,pre,kbd,samp,small,strong,em){color:var(--text)}main :is(code,pre,kbd,samp){background:var(--surface);color:var(--text)}main :is(a,summary){color:var(--accent)}main :is(.meta,.eyebrow,figcaption,small,.terms dd){color:var(--text-dim)}main .eyebrow,main .terms dt{color:var(--accent)}input::placeholder{color:var(--text-dim);opacity:1}button:disabled{opacity:1!important;color:var(--text-dim)!important;border-style:dashed!important}main button,main input{color:var(--text);background-color:var(--surface)}svg.study .cell-on{fill:#323533}
+@media screen {
+  main {
+    box-sizing: border-box;
+    width: min(100%, 1200px);
+    max-width: none;
+    min-width: 0;
+    padding-inline: clamp(16px, 4vw, 40px);
+  }
+  main > section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  main :is(h1, h2, h3) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  main h1 { font-size: clamp(1.85rem, 5vw, 3.1rem); }
+  main h2 { font-size: clamp(1.375rem, 3.4vw, 2rem); }
+  main > section > .eyebrow { margin: 0 0 10px; }
+  main > section > h2 { margin: 0 0 20px; }
+  main > section > p:not(.eyebrow) { max-width: 72ch; }
+  main :is(figure, .frame, .ve-player, .ve-cap, .split, .split > div) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media screen and (max-width: 650px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  main > section > h2 { margin-bottom: 16px; }
+}
+
+.topic-list { padding: 0; list-style: none; }
+.topic-list > li { border-top: 1px solid var(--border); padding: 16px 0; }
+.topic-list h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.5vw, 1.45rem); }
+.topic-list p { margin: 0 0 8px; }
+.topic-costs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.topic-costs > div { min-width: 0; }
+.topic-costs dt { font-size: .85rem; font-weight: 700; }
+.topic-costs dd { margin: 0; color: var(--text-dim); overflow-wrap: anywhere; }
+@media (max-width: 600px) { .topic-costs { grid-template-columns: 1fr; gap: 8px; } }
+</style></head><body>
+<main>
+<nav class="crumb" aria-label="상위 목차"><a href="../../index.html#algorithm" target="_top">← 규장각</a><a href="../index.html">모든 알고리즘 주제</a></nav>
+<header>
+<h1>정렬된 배열 검색</h1>
+<p class="lead">작은 값부터 정렬된 목록에서 원하는 값의 위치를 찾습니다. 없다면 없다는 결과를 냅니다.</p>
+<p class="meta">알고리즘 5개</p>
+</header>
+<p>시간 복잡도는 입력 크기에 따라 계산량이 늘어나는 방식이고, 공간 복잡도는 계산에 필요한 저장 공간이 늘어나는 방식입니다. 최선·최악은 입력 크기가 같을 때 작업량이 가장 적거나 많은 경우입니다. 별도의 수치 경계가 없는 경우에는 구체적 입력 조건이나 비용에 영향을 주는 요인을 적었습니다. 평균·기대 시간과 원본의 시간 표기는 참고란에 있습니다.</p>
+<ul class="topic-list">
+  <li>
+    <h2><a href="../bs-linear.html">선형 탐색</a></h2>
+    <p>처음부터 하나씩 차례로 봅니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(1) · 첫 값이 답이거나 정렬된 목록에서 첫 값이 목표보다 큽니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(n) · 끝에서 찾거나 끝까지 확인해도 값이 없습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(n)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../bs-binary.html">이진 탐색</a></h2>
+    <p>구간 한가운데 값과 비교해 찾는 값이 있을 수 없는 절반을 버리기를 되풀이합니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(1) · 첫 가운데 값이 답입니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(log n) · 구간을 끝까지 반으로 나누고 나서 답을 찾거나 없다고 판정합니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(log n)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../bs-interp.html">보간 탐색</a></h2>
+    <p>사전에서 &quot;ㅎ&quot;을 뒤쪽부터 펴듯, 값의 크기에 비례한 위치를 짐작해 들여다봅니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(1) · 고른 분포에서 비례 계산으로 구한 첫 위치가 정확합니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(n) · 값이 한쪽에 몰려 위치 짐작이 한 칸씩만 나아갑니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>avg O(log log n) · worst O(n)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../bs-exp.html">지수 탐색(달리기)</a></h2>
+    <p>1, 2, 4, 8…칸씩 두 배로 뛰며 찾는 값을 넘는 지점을 찾은 뒤, 마지막 구간만 이진 탐색합니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(1) · 검색값이 첫 칸에 있습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(log n) · 검색값이 끝에 가깝거나 범위 끝까지 뛰어야 없다고 알 수 있습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(log i)  i=찾는 값의 위치</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
+    </dl>
+  </li>
+  <li>
+    <h2><a href="../bs-jump.html">점프 탐색</a></h2>
+    <p>√n칸씩 건너뛰며 찾는 값을 넘는 블록을 찾고, 그 블록 안에서만 하나씩 봅니다.</p>
+    <dl class="topic-costs">
+      <div><dt>최선 시간</dt><dd>O(1) · 정렬된 목록의 첫 원소가 답이면 첫 블록 확인 뒤 바로 찾습니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(√n) · 마지막 블록까지 건너뛴 뒤 그 안을 훑습니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>O(√n)</dd></div>
+      <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
+    </dl>
+  </li>
+</ul>
+<p><a href="../verification.html">서술 검증 기록과 외부 출처</a></p>
+</main></body></html>

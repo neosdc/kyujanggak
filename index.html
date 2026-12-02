@@ -923,15 +923,6 @@ function start(THREE) {
       ud.detail = null;
     }
   }
-  const FACES_DECOR = [['spine'], ['edge'], ['cover'], ['cover'], ['edge'], ['edge']];
-  function makeDecor(cat) {
-    const c = '#' + new Color(cat.cover).multiplyScalar(0.72).getHexString();
-    const w = 0.19 + rnd() * 0.05, d = 0.26 + rnd() * 0.06, t = 0.02 + rnd() * 0.022;
-    const mesh = new THREE.Mesh(atlasBox(w, t, d, FACES_DECOR), atlasMats(c).base);
-    mesh.castShadow = mesh.receiveShadow = true;
-    mesh.userData.h = t;
-    return mesh;
-  }
 
   /* ── 책장(책가) ── */
   const shelfWood = std({ map: woodTex('#3e2417', Math.PI / 2), roughness: 0.7 });
@@ -1001,15 +992,7 @@ function start(THREE) {
       b.position.copy(home); b.rotation.y = b.userData.homeRot;
       st.items.push(b); g.add(b); books.push(b);
     });
-    stacks.forEach((st, i) => {                  // 빈 칸은 장식용 책으로 채운다(선택 불가).
-      if (st.items.length) return;
-      if (rnd() < 0.18) return;
-      let y = st.y; const n = 1 + Math.floor(rnd() * 4);
-      for (let j = 0; j < n; j++) {
-        const d = makeDecor(cat); d.position.set(st.x + (rnd() - 0.5) * 0.04, y + d.userData.h / 2, -0.01 + (rnd() - 0.5) * 0.03);
-        d.rotation.y = -Math.PI / 2 + (rnd() - 0.5) * 0.12; g.add(d); y += d.userData.h + 0.001;
-      }
-    });
+    // 책장에는 문서가 있는 책만 놓는다. 빈 칸은 비워 둔다.
     const hit = new THREE.Mesh(new THREE.BoxGeometry(SW, SH + 0.5, SD), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.y = (SH + 0.5) / 2; hit.userData.shelfOf = cat.idx; g.add(hit);
     g.userData.hit = hit;
@@ -1153,7 +1136,7 @@ function start(THREE) {
   const shelfHits = shelves.map(s => s.group.userData.hit);
   bakeStatic();
 
-  /* 움직이지 않는 물체(방, 책장 틀, 장식 책, 책상)를 재질별로 한 덩어리로 합친다.
+  /* 움직이지 않는 물체(방, 책장 틀, 책상)를 재질별로 한 덩어리로 합친다.
      수백 개의 그리기 호출이 재질 수만큼으로 줄어든다. 꺼낼 수 있는 책과 촛불은 제외. */
   function mergeGeos(geos) {
     const names = ['position', 'normal', 'uv'].filter(n => geos.every(g => g.attributes[n]));

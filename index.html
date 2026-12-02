@@ -71,34 +71,32 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-a
 
 #panel{position:fixed;z-index:2;left:20px;top:20px;bottom:20px;width:360px;flex-direction:column;overflow:hidden;transition:opacity .35s,transform .35s}
 .reading #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
-.pn-head{padding:22px 22px 14px;border-bottom:1px solid var(--g-line)}
-.pn-eye{margin:0 0 6px;font-size:.72rem;letter-spacing:.14em;color:var(--g-gold)}
-.pn-head h1{margin:0;font:700 1.9rem/1.2 "Noto Serif KR",serif;letter-spacing:.04em}
-.pn-sub{margin:8px 0 0;font-size:.84rem;line-height:1.55;color:var(--g-dim)}
-.pn-cats{padding:12px 14px 6px}
-.pn-label{margin:0 8px 8px;font-size:.7rem;letter-spacing:.14em;color:var(--g-dim)}
-#cat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.cat-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
-.cat-btn:hover{background:rgba(255,240,215,.08)}
-.cat-btn[aria-current="true"]{background:rgba(231,194,122,.16);border-color:rgba(231,194,122,.45)}
+.pn-head{display:flex;align-items:baseline;gap:10px;padding:14px 18px 10px;border-bottom:1px solid var(--g-line)}
+.pn-head h1{margin:0;font:700 1.4rem/1.2 "Noto Serif KR",serif;letter-spacing:.04em}
+.pn-eye{order:2;margin:0;font-size:.64rem;letter-spacing:.14em;color:var(--g-gold)}
+/* 책장 분류 탭: 데스크톱은 여러 줄로 감싸고, 휴대폰은 한 줄 가로 스크롤 */
+.pn-cats{padding:10px 12px 0}
+#cat-list{display:flex;flex-wrap:wrap;gap:5px}
+.cat-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--g-line);border-radius:999px;background:rgba(255,240,215,.04);cursor:pointer;white-space:nowrap;font-size:.8rem;line-height:1.4;transition:background .2s,border-color .2s}
+#cat-list .cat-btn{font-size:.78rem}   /* .glass button{font:inherit}보다 우선 */
+.cat-btn:hover{background:rgba(255,240,215,.1)}
+.cat-btn[aria-selected="true"]{background:rgba(231,194,122,.22);border-color:rgba(231,194,122,.65);color:#fff8ea}
 .cat-btn:focus-visible,.doc-btn:focus-visible,.pn-foot button:focus-visible,.pn-foot a:focus-visible,.rd-actions .btn:focus-visible{outline:2px solid var(--g-gold);outline-offset:2px}
-.cat-swatch{width:10px;height:22px;border-radius:2px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.cat-name{flex:1;font-size:.95rem;min-width:0}
-.cat-count{font-size:.75rem;color:var(--g-dim);font-variant-numeric:tabular-nums}
-.pn-docs{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--g-line);margin-top:8px}
-.pn-docs-head{padding:14px 22px 8px}
-.pn-docs-head h2{margin:0;font:700 1.08rem/1.35 "Noto Serif KR",serif}
-.pn-docs-head p{margin:4px 0 0;font-size:.8rem;line-height:1.5;color:var(--g-dim)}
-#doc-list{list-style:none;margin:0;padding:4px 12px 14px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,236,205,.25) transparent}
-.doc-btn{width:100%;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.cat-swatch{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.cat-count{font-size:.7rem;color:var(--g-dim);font-variant-numeric:tabular-nums}
+.cat-btn[aria-selected="true"] .cat-count{color:var(--g-gold)}
+.pn-docs{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--g-line);margin-top:10px}
+#doc-desc{margin:0;padding:8px 18px 2px;font-size:.76rem;line-height:1.5;color:var(--g-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#doc-list{list-style:none;margin:0;padding:4px 10px 10px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,236,205,.25) transparent}
+.doc-btn{width:100%;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border:1px solid transparent;border-radius:11px;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
 .doc-btn:hover{background:rgba(255,240,215,.08);border-color:var(--g-line)}
 .doc-btn[aria-current="true"]{background:rgba(231,194,122,.16);border-color:rgba(231,194,122,.45)}
 .doc-no{grid-row:span 2;font:500 .78rem/1.6 "Noto Serif KR",serif;color:var(--g-gold);font-variant-numeric:tabular-nums}
 .doc-title{font-size:.92rem;font-weight:600;line-height:1.4}
 .doc-sum{font-size:.78rem;line-height:1.5;color:var(--g-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .doc-empty{padding:6px 10px;font-size:.84rem;color:var(--g-dim)}
-.pn-foot{display:flex;gap:6px;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--g-line);font-size:.8rem}
-.pn-foot button,.pn-foot a{padding:7px 11px;border-radius:9px;border:1px solid var(--g-line);background:rgba(255,240,215,.06);cursor:pointer;text-decoration:none;white-space:nowrap}
+.pn-foot{display:flex;gap:6px;align-items:center;padding:8px 12px 10px;border-top:1px solid var(--g-line);font-size:.76rem}
+.pn-foot button,.pn-foot a{padding:5px 10px;border-radius:9px;border:1px solid var(--g-line);background:rgba(255,240,215,.06);cursor:pointer;text-decoration:none;white-space:nowrap}
 .pn-foot button:hover,.pn-foot a:hover{background:rgba(255,240,215,.14)}
 .pn-foot a{margin-left:auto}
 
@@ -132,19 +130,13 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-a
 @media (max-width:760px){
   #panel{left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;height:min(46dvh,420px);border-radius:16px}
   .reading #panel{transform:translateY(24px)}
-  .pn-head{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px;border-bottom:0}
-  .pn-head h1{font-size:1.25rem}
-  .pn-eye{margin:0;order:2;font-size:.64rem}
-  .pn-sub,.pn-label{display:none}
+  .pn-head{padding:10px 14px 6px;border-bottom:0}
+  .pn-head h1{font-size:1.2rem}
   .pn-cats{padding:0 10px}
-  #cat-list{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:none}
+  #cat-list{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
   #cat-list::-webkit-scrollbar{display:none}
-  .cat-btn{width:auto;white-space:nowrap;padding:6px 11px;gap:7px}
-  .cat-swatch{width:7px;height:16px}
-  .cat-name{font-size:.84rem}
-  .pn-docs{margin-top:4px}
-  .pn-docs-head{padding:8px 16px 2px}
-  .pn-docs-head p{display:none}
+  .pn-docs{margin-top:6px}
+  #doc-desc{display:none}
   #doc-list{padding:2px 8px 8px}
   .doc-btn{padding:8px}
   .doc-sum{-webkit-line-clamp:1}
@@ -509,20 +501,15 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-a
 <div id="stage"></div>
 <aside id="panel" class="glass" aria-label="서고 목록">
   <header class="pn-head">
-    <p class="pn-eye">KYUJANGGAK · 奎章閣</p>
     <h1>규장각</h1>
-    <p class="pn-sub">책장을 고르고 책을 꺼내면 책상 위에 펼쳐 읽을 수 있습니다.</p>
+    <p class="pn-eye">KYUJANGGAK · 奎章閣</p>
   </header>
-  <nav class="pn-cats" aria-label="분류">
-    <p class="pn-label">분류</p>
-    <ul id="cat-list"></ul>
-  </nav>
-  <div class="pn-docs">
-    <div class="pn-docs-head">
-      <h2 id="doc-cat">책장을 고르세요</h2>
-      <p id="doc-desc">분류를 누르면 그 책장으로 다가갑니다.</p>
-    </div>
-    <ol id="doc-list" aria-labelledby="doc-cat"></ol>
+  <div class="pn-cats">
+    <div id="cat-list" role="tablist" aria-label="책장 분류"></div>
+  </div>
+  <div class="pn-docs" id="doc-panel" role="tabpanel" aria-label="문서 목록">
+    <p id="doc-desc">탭을 고르면 그 책장으로 다가갑니다.</p>
+    <ol id="doc-list"></ol>
   </div>
   <footer class="pn-foot">
     <button type="button" id="to-overview">서고 전체</button>
@@ -1170,19 +1157,33 @@ function start(THREE) {
 
   /* ── UI ── */
   const catList = $('#cat-list'), docList = $('#doc-list');
+  const docPanel = $('#doc-panel');
   cats.forEach(cat => {
-    const li = document.createElement('li');
-    li.innerHTML = `<button type="button" class="cat-btn"><span class="cat-swatch"></span><span class="cat-name"></span><span class="cat-count"></span></button>`;
-    const b = li.firstChild;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cat-btn'; b.id = `cat-tab-${cat.idx}`;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'doc-panel');
+    b.tabIndex = cat.idx === 0 ? 0 : -1;
+    b.innerHTML = '<span class="cat-swatch"></span><span class="cat-name"></span><span class="cat-count"></span>';
     b.querySelector('.cat-swatch').style.background = cat.cover;
     b.querySelector('.cat-name').textContent = cat.name;
-    b.querySelector('.cat-count').textContent = `${cat.topicCount || cat.docs.length}권`;
+    b.querySelector('.cat-count').textContent = `${cat.topicCount || cat.docs.length}`;
+    b.setAttribute('aria-label', `${cat.name} ${cat.topicCount || cat.docs.length}권`);
+    b.title = cat.desc;
     b.addEventListener('click', () => request(() => selectCategory(cat.idx)));
-    cat.btn = b; catList.appendChild(li);
+    cat.btn = b; catList.appendChild(b);
+  });
+  catList.addEventListener('keydown', e => {      // 탭 키보드 이동: ←→(↑↓), Home, End
+    const i = cats.findIndex(c => c.btn === document.activeElement); if (i < 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const n = step ? (i + step + cats.length) % cats.length : e.key === 'Home' ? 0 : e.key === 'End' ? cats.length - 1 : -1;
+    if (n < 0) return;
+    e.preventDefault(); cats[n].btn.focus(); request(() => selectCategory(n));
   });
   function renderDocs(cat) {
-    $('#doc-cat').textContent = cat ? `${cat.name} 책장` : '책장을 고르세요';
-    $('#doc-desc').textContent = cat ? cat.desc : '분류를 누르면 그 책장으로 다가갑니다.';
+    const desc = $('#doc-desc');
+    desc.textContent = cat ? cat.desc : '탭을 고르면 그 책장으로 다가갑니다.';
+    desc.title = cat ? cat.desc : '';
+    if (cat) docPanel.setAttribute('aria-labelledby', cat.btn.id);
     docList.replaceChildren();
     if (!cat) {
       const li = document.createElement('li'); li.className = 'doc-empty';
@@ -1219,7 +1220,7 @@ function start(THREE) {
     if (state.doc) await closeDoc({ toShelf: false });
     if (state.cat !== i) {
       state.cat = i;
-      cats.forEach(c => c.btn.setAttribute('aria-current', String(c.idx === i)));
+      cats.forEach(c => { c.btn.setAttribute('aria-selected', String(c.idx === i)); c.btn.tabIndex = c.idx === i ? 0 : -1; });
       renderDocs(cats[i]);
       docList.scrollTop = 0;
       cats[i].btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });

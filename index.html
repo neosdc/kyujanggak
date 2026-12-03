@@ -1068,32 +1068,76 @@ function start(THREE) {
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), std({ map: woodTex('#2a1910', 0, [6, 6]) }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.4, 1); scene.add(ceil);
 
-  /* ── 서안(책상)과 문방구 ── */
-  const DESK_Z = 0.7, DESK_TOP = 0.765;
+  /* ── 열람 자리: 화문석 위에 서안(책상)과 교의(의자) ──
+     책은 귀하게 다루므로 바닥이 아니라 이 책상 위에서만 펼친다. */
+  const DESK_Z = 0.55, DESK_TOP = 0.766;
+  const SEAT_Z = DESK_Z + 0.68;
+  // 화문석: 왕골 결 + 붉은·쪽빛 테두리 무늬. 마루와 구별되는 '읽는 자리'를 만든다.
+  const matTex = canvasTex(1024, 832, (g, w, h) => {
+    g.fillStyle = '#cdb07a'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(120,90,40,${0.12 + rnd() * 0.1})`; g.fillRect(0, y, w, 1.5); }
+    for (let x = 0; x < w; x += 22) { g.fillStyle = 'rgba(110,80,35,.16)'; g.fillRect(x, 0, 2, h); }
+    const band = (inset, wd, color) => { g.strokeStyle = color; g.lineWidth = wd; g.strokeRect(inset, inset, w - inset * 2, h - inset * 2); };
+    band(18, 14, '#8c2f22'); band(44, 6, '#2d3f60'); band(70, 3, '#8c2f22');
+    for (let x = 110; x < w - 90; x += 64) for (const y of [57, h - 57]) {            // 테두리 卍 비슷한 점 무늬
+      g.fillStyle = '#2d3f60'; g.fillRect(x - 6, y - 6, 12, 12); g.fillStyle = '#cdb07a'; g.fillRect(x - 2, y - 2, 4, 4);
+    }
+    g.save(); g.translate(w / 2, h / 2);                                                  // 가운데 꽃무늬
+    for (let k = 0; k < 8; k++) { g.rotate(Math.PI / 4); g.fillStyle = 'rgba(140,47,34,.55)'; g.beginPath(); g.ellipse(0, -70, 22, 52, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#2d3f60'; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.restore();
+  });
+  box(2.5, 0.012, 2.0, std({ map: matTex }), 0, 0.006, DESK_Z + 0.42, scene);
+
   const desk = new THREE.Group(); desk.position.set(0, 0, DESK_Z); scene.add(desk);
-  const deskWood = std({ map: woodTex('#4e2418'), roughness: 0.5 });
-  box(1.9, 0.05, 0.86, deskWood, 0, 0.74, 0, desk);
-  box(1.92, 0.012, 0.88, std({ color: '#3d1a10', roughness: 0.45 }), 0, 0.71, 0, desk);
+  const lacquer = std({ map: canvasTex(512, 512, (g, w, h) => grain(g, w, h, '#5e2116', 16, 0.06)) });
+  const lacquerDark = std({ color: '#3b140c' });
+  const deskPanel = std({ map: canvasTex(512, 256, (g, w, h) => grain(g, w, h, '#74301f', 10, 0.05)) });
+  const DW = 1.6, DD = 0.74;
+  box(DW, 0.04, DD, lacquer, 0, 0.74, 0, desk);                                 // 상판(윗면 0.76)
+  box(DW - 0.16, 0.004, DD - 0.16, deskPanel, 0, 0.762, 0, desk);                   // 상판 안쪽 판(테두리선이 보이게)
   for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) box(0.065, 0.7, 0.065, deskWood, sx * 0.86, 0.35, sz * 0.36, desk);
-    box(0.05, 0.05, 0.7, deskWood, sx * 0.86, 0.12, 0, desk);
-    box(0.012, 0.1, 0.62, deskWood, sx * 0.86, 0.62, 0, desk);
+    box(0.06, 0.045, DD, lacquerDark, sx * (DW / 2 - 0.03), 0.782, 0, desk);   // 양 끝이 말려 올라간 턱
+    for (const sz of [-1, 1]) box(0.06, 0.72, 0.06, lacquer, sx * (DW / 2 - 0.09), 0.36, sz * (DD / 2 - 0.06), desk);  // 다리
+    box(0.04, 0.04, DD - 0.12, lacquer, sx * (DW / 2 - 0.09), 0.09, 0, desk);   // 발 가로대
+    box(0.022, 0.08, DD - 0.12, lacquerDark, sx * (DW / 2 - 0.09), 0.68, 0, desk);
   }
-  box(1.66, 0.09, 0.03, deskWood, 0, 0.66, 0.38, desk);
-  box(1.66, 0.09, 0.03, deskWood, 0, 0.66, -0.38, desk);
-  box(0.17, 0.03, 0.27, std({ color: '#1b1a1c', roughness: 0.3 }), -0.66, DESK_TOP + 0.01, -0.18, desk);   // 벼루
-  box(0.1, 0.014, 0.024, std({ color: '#111', roughness: 0.4 }), -0.66, DESK_TOP + 0.032, -0.26, desk);    // 먹
+  for (const sz of [-1, 1]) {                                                    // 앞뒤 허리판과 아래 창살 무늬
+    box(DW - 0.24, 0.07, 0.022, lacquerDark, 0, 0.685, sz * (DD / 2 - 0.05), desk);
+    box(DW - 0.24, 0.014, 0.018, lacquer, 0, 0.585, sz * (DD / 2 - 0.05), desk);
+    for (let x = -0.6; x <= 0.601; x += 0.1) box(0.012, 0.085, 0.014, lacquer, x, 0.61, sz * (DD / 2 - 0.05), desk);
+  }
+
+  // 교의(등받이 의자): 책상 앞, 읽는 사람 쪽에 놓는다. 앞쪽(-z)이 책상을 본다.
+  const chair = new THREE.Group(); chair.position.set(0, 0, SEAT_Z); scene.add(chair);
+  const chairWood = std({ map: canvasTex(256, 256, (g, w, h) => grain(g, w, h, '#4c1c12', 12, 0.08)) });
+  for (const sx of [-1, 1]) {
+    box(0.045, 0.47, 0.045, chairWood, sx * 0.25, 0.235, -0.21, chair);         // 앞다리
+    box(0.045, 1.04, 0.045, chairWood, sx * 0.25, 0.52, 0.21, chair);          // 뒷다리 = 등기둥
+    box(0.03, 0.03, 0.42, chairWood, sx * 0.25, 0.1, 0, chair);                // 옆 발 가로대
+    box(0.022, 0.05, 0.42, lacquerDark, sx * 0.25, 0.43, 0, chair);
+    box(0.035, 0.03, 0.48, chairWood, sx * 0.27, 0.69, -0.01, chair);           // 팔걸이
+    box(0.028, 0.22, 0.028, chairWood, sx * 0.27, 0.575, -0.22, chair);         // 팔걸이 앞기둥
+    const end = box(0.13, 0.035, 0.05, chairWood, sx * 0.31, 1.065, 0.21, chair); end.rotation.z = sx * 0.32;  // 갓 모양 등 머리 끝
+  }
+  box(0.58, 0.04, 0.5, chairWood, 0, 0.49, 0, chair);                            // 앉는 판
+  box(0.5, 0.05, 0.02, lacquerDark, 0, 0.44, -0.23, chair);
+  box(0.5, 0.03, 0.03, chairWood, 0, 0.1, -0.21, chair);
+  box(0.5, 0.042, 0.05, chairWood, 0, 1.045, 0.21, chair);                       // 등 머리
+  const splat = box(0.17, 0.5, 0.02, lacquerDark, 0, 0.78, 0.22, chair); splat.rotation.x = 0.1;   // 등판
+
+  box(0.17, 0.03, 0.27, std({ color: '#1b1a1c', roughness: 0.3 }), -0.5, DESK_TOP + 0.015, -0.16, desk);   // 벼루
+  box(0.1, 0.014, 0.024, std({ color: '#111', roughness: 0.4 }), -0.5, DESK_TOP + 0.037, -0.24, desk);    // 먹
   const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.052, 0.15, 24), std({ map: woodTex('#3b2015', Math.PI / 2) }));
-  holder.position.set(0.66, DESK_TOP + 0.075, -0.24); holder.castShadow = true; inkHull(inkEdges(holder), 0.004); desk.add(holder);
+  holder.position.set(0.5, DESK_TOP + 0.075, -0.2); holder.castShadow = true; inkHull(inkEdges(holder), 0.004); desk.add(holder);
   for (let i = 0; i < 3; i++) {                                                                               // 붓
     const brush = new THREE.Group();
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.26, 8), std({ color: '#c8a46a' }));
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.045, 10), std({ color: '#efe8dc' }));
     tip.position.y = 0.15; inkHull(stick, 0.002); inkHull(tip, 0.002); brush.add(stick, tip);
-    brush.position.set(0.66 + (i - 1) * 0.02, DESK_TOP + 0.17, -0.24 + (i % 2) * 0.015); brush.rotation.z = (i - 1) * 0.14;
+    brush.position.set(0.5 + (i - 1) * 0.02, DESK_TOP + 0.17, -0.2 + (i % 2) * 0.015); brush.rotation.z = (i - 1) * 0.14;
     desk.add(brush);
   }
-  const lamp = new THREE.Group(); lamp.position.set(0.78, DESK_TOP, 0.2); desk.add(lamp);                   // 촛대
+  const lamp = new THREE.Group(); lamp.position.set(0.56, DESK_TOP, 0.16); desk.add(lamp);                   // 촛대
   const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.015, 24), brass); lb.position.y = 0.008; inkHull(inkEdges(lb), 0.003); lamp.add(lb);
   const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.34, 8), brass); rod.position.y = 0.18; lamp.add(rod);
   const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.014, 20), brass); dish.position.y = 0.35; lamp.add(dish);
@@ -1230,8 +1274,9 @@ function start(THREE) {
       const dir = new Vector3(Math.sin(s.rotation.y), 0.16, Math.cos(s.rotation.y)).normalize();
       return { target, pos: target.clone().addScaledVector(dir, Math.max(fitDist(1.55, 2.6), 2.4)) };
     }
-    const target = new Vector3(0, DESK_TOP + 0.02, DESK_Z + 0.02), dir = new Vector3(0, 1.25, 0.62).normalize();
-    return { target, pos: target.clone().addScaledVector(dir, fitDist(0.64, 0.5)) };
+    // 의자에 앉은 사람 어깨 너머에서 책상 전체(양 끝 턱, 붓통, 촛대)가 보이도록.
+    const target = new Vector3(0, DESK_TOP + 0.02, DESK_Z + 0.04), dir = new Vector3(0, 0.95, 1).normalize();
+    return { target, pos: target.clone().addScaledVector(dir, fitDist(1.32, 0.74)) };
   }
   function applyOffset() {
     const g = region();

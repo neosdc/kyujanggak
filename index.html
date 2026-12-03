@@ -565,6 +565,7 @@ const cats = [...document.querySelectorAll('#catalog section')].map((sec, ci) =>
       sum: a.querySelector('.sum')?.textContent.trim() || '',
       tag: a.querySelector('.tag')?.textContent.trim() || '',
       external: a.origin !== location.origin,
+      isMd: /\.md(?:$|[?#])/i.test(a.getAttribute('href')),
     })),
   };
 });
@@ -898,13 +899,109 @@ function start(THREE) {
     const B = new THREE.Mesh(geoB, shared.base); B.position.set(BW / 2, -HT / 2, 0);
     pivot.add(B); group.add(A, pivot);
     for (const o of [A, B]) { o.castShadow = true; o.receiveShadow = true; o.userData.book = group; }
-    group.userData = { doc, pivot, A, B, shared, hi: false, detail: null, hover: 0, inShelf: true };
+    group.userData = {
+      doc, kind: 'book', pivot, A, B, shared, hi: false, detail: null, hover: 0, inShelf: true,
+      h: BT, shelfZ: SD / 2 - BW / 2 - 0.035, deskX: -BW / 2,          // 쌓을 때 높이, 책장 안 깊이, 책상 위 기준점
+      setOpen(k) { pivot.rotation.z = Math.PI * (1 - k); pivot.position.y = HT + Math.sin(k * Math.PI) * 0.01; },
+      setHi(hi) { A.material = B.material = hi ? shared.hi : shared.base; },
+    };
+    return group;
+  }
+
+  /* ── 족자(두루마리) ── Markdown 기획서는 책이 아니라 비단으로 감싼 두루마리로 둔다.
+     책상에 놓으면 양쪽 축이 벌어지며 가로로 펼쳐진다(가운데부터 드러남). */
+  const SC_W = 0.66, SC_H = 0.3, SC_R = 0.03;
+  const brocadeTex = canvasTex(256, 256, (g, w, h) => {                  // 구름무늬 비단
+    g.fillStyle = '#c99479'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,232,210,.38)'; g.lineWidth = 3;
+    for (let i = 0; i < 16; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 9 + rnd() * 15, a = rnd() * 6;
+      g.beginPath(); g.arc(x, y, r, a, a + 3.8); g.stroke();
+      g.beginPath(); g.arc(x + r * 0.7, y + r * 0.2, r * 0.45, a + 1, a + 4.6); g.stroke();
+    }
+    noise(g, w, h, 500, 0.08);
+  }, { repeat: [3, 1] });
+  const brocade = std({ map: brocadeTex });
+  const brocadeHi = std({ map: brocadeTex, emissive: new Color('#ffb347'), emissiveIntensity: 0.22 });
+  const knobMat = std({ color: '#151010' }), rodMat = std({ color: '#2b1810' }), ribbonMat = std({ color: '#6e2f18' });
+  const alongZ = g => { g.rotateX(Math.PI / 2); return g; };                // 원기둥 축을 z 방향으로
+  const rollGeo = alongZ(new THREE.CylinderGeometry(SC_R, SC_R, SC_H, 24));
+  const knobGeo = alongZ(new THREE.CylinderGeometry(0.019, 0.019, 0.035, 16));
+  const rodGeo = alongZ(new THREE.CylinderGeometry(0.011, 0.011, SC_H, 12));
+  const ribbonGeo = alongZ(new THREE.CylinderGeometry(SC_R + 0.0025, SC_R + 0.0025, 0.018, 24));
+  const sheetGeo = new THREE.PlaneGeometry(SC_W, SC_H).rotateX(-Math.PI / 2);
+  function scrollSheetTex(doc, cat) {                                      // 펼친 족자: 비단 장황 + 쪽빛 띠 + 한지
+    return canvasTex(1056, 480, (g, w, h) => {
+      g.fillStyle = '#b48f68'; g.fillRect(0, 0, w, h);                       // 장황 비단(조명에 밝아지므로 어둡게)
+      g.strokeStyle = 'rgba(255,236,205,.22)'; g.lineWidth = 2;
+      for (let i = 0; i < 40; i++) { const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 10, a = rnd() * 6; g.beginPath(); g.arc(x, y, r, a, a + 3.6); g.stroke(); }
+      noise(g, w, h, 1800, 0.08);
+      g.fillStyle = '#24365a'; g.fillRect(64, 26, w - 128, h - 52);          // 쪽빛 띠
+      g.save(); g.translate(76, 38); hanji(g, w - 152, h - 76); g.restore();
+      const x0 = 112; let y = 98;
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#8a3b12'; g.font = `600 26px ${SERIF}`; g.fillText(`${cat.name} · ${doc.tag || 'MD'}`, x0, y); y += 66;
+      g.fillStyle = '#1f1712'; g.font = `800 54px ${SERIF}`;
+      for (const l of wrap(g, doc.title, w - 230).slice(0, 2)) { g.fillText(l, x0, y); y += 64; }
+      g.fillStyle = 'rgba(80,50,30,.55)'; g.fillRect(x0, y - 30, 90, 3); y += 14;
+      g.fillStyle = '#2e2017'; g.font = `600 33px ${SERIF}`;
+      for (const l of wrap(g, doc.sum, w - 380).slice(0, 4)) { g.fillText(l, x0, y); y += 46; }
+      seal(g, w - 210, h - 180, 104);
+    });
+  }
+  function makeScroll(doc, cat) {
+    const group = new THREE.Group();
+    const roll = new THREE.Group(); roll.position.y = SC_R;               // 말린 모습
+    const body = inkHull(new THREE.Mesh(rollGeo, brocade), 0.003);
+    const ribbon = new THREE.Mesh(ribbonGeo, ribbonMat); ribbon.position.z = 0.03;
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.003, 6, 14), ribbonMat); loop.position.set(SC_R + 0.008, 0, 0.03); loop.rotation.y = Math.PI / 2;
+    roll.add(body, ribbon, loop);
+    const open = new THREE.Group(); open.visible = false;                 // 펼친 모습
+    const sheet = new THREE.Mesh(sheetGeo, brocade); sheet.position.y = 0.003;
+    open.add(sheet);
+    const rollers = [-1, 1].map(sx => {
+      const r = new THREE.Group(); r.position.y = 0.019; r.userData.sx = sx;
+      r.add(inkHull(new THREE.Mesh(rodGeo, rodMat), 0.002)); open.add(r);
+      return r;
+    });
+    for (const holder of [roll, ...rollers]) for (const sz of [-1, 1]) {
+      const k = inkHull(new THREE.Mesh(knobGeo, knobMat), 0.002); k.position.z = sz * (SC_H / 2 + 0.0175); holder.add(k);
+    }
+    group.add(roll, open);
+    group.traverse(o => {
+      if (!o.isMesh || o.material.side === THREE.BackSide) return;
+      o.castShadow = o.receiveShadow = true; o.userData.book = group;
+      let p = o; while (p && p !== open) p = p.parent;
+      if (p === open) o.raycast = noRay;                                  // 숨긴 펼친 모습은 클릭 대상이 아니다.
+    });
+    const ud = group.userData = {
+      doc, kind: 'scroll', sheet, hi: false, detail: null, hover: 0, inShelf: true,
+      h: SC_R * 2, shelfZ: SD / 2 - 0.13, deskX: 0,
+      setOpen(k) {
+        roll.visible = k <= 0.001; open.visible = !roll.visible;
+        sheet.scale.x = Math.max(0.001, k);
+        rollers.forEach(r => { r.position.x = r.userData.sx * Math.max(0.024, SC_W / 2 * k); });
+        const t = ud.detail?.tex; if (t) { t.repeat.x = Math.max(0.001, k); t.offset.x = (1 - t.repeat.x) / 2; }
+      },
+      setHi(hi) { body.material = hi ? brocadeHi : brocade; },
+    };
     return group;
   }
   /* 꺼낸 책 한 권만 제목·요약·인장이 그려진 전용 텍스처를 만들고, 반납하면 버린다. */
   const backCover = new Map();
   function setDetail(book, on) {
     const ud = book.userData, { A, B } = ud;
+    if (ud.kind === 'scroll') {
+      if (on && !ud.detail) {
+        const tex = scrollSheetTex(ud.doc, cats[ud.doc.cat]); renderer.initTexture(tex);
+        const mat = std({ map: tex }); ud.sheet.material = mat; ud.detail = { tex, mats: [mat] };
+        ud.setOpen(0);
+      } else if (!on && ud.detail) {
+        ud.sheet.material = brocade; ud.detail.tex.dispose(); ud.detail.mats.forEach(m => m.dispose());
+        ud.detail = null; ud.setHi(false); ud.hi = false;
+      }
+      return;
+    }
     if (on && !ud.detail) {
       const cat = cats[ud.doc.cat];
       if (!backCover.has(cat.cover)) backCover.set(cat.cover, std({ map: coverTex(null, cat.cover, false) }));
@@ -981,13 +1078,13 @@ function start(THREE) {
     for (const sx of [-0.42, 0.42]) box(0.03, 0.12, 0.03, shelfWood, sx, SH + 0.08, SD / 2 - 0.06, g);
 
     // 책 배치: 4단 × 3더미, 더미마다 아래에서 위로 쌓는다.
-    const stacks = LEVELS.flatMap(y => COLS.map(x => ({ x, y: y + 0.012, items: [] })));
+    const stacks = LEVELS.flatMap(y => COLS.map(x => ({ x, top: y + 0.012, items: [] })));
     const books = [];
     cat.docs.forEach((doc, i) => {
       const st = stacks[i % stacks.length];
-      const b = makeBook(doc, cat);
-      const k = st.items.length;
-      const home = new Vector3(st.x + (rnd() - 0.5) * 0.03, st.y + k * (BT + 0.001), SD / 2 - BW / 2 - 0.035);
+      const b = doc.isMd ? makeScroll(doc, cat) : makeBook(doc, cat);     // Markdown 문서는 족자
+      const home = new Vector3(st.x + (rnd() - 0.5) * 0.03, st.top, b.userData.shelfZ);
+      st.top += b.userData.h + 0.001;
       b.userData.home = home; b.userData.homeRot = -Math.PI / 2 + (rnd() - 0.5) * 0.06; b.userData.stack = st;
       b.position.copy(home); b.rotation.y = b.userData.homeRot;
       st.items.push(b); g.add(b); books.push(b);
@@ -1398,17 +1495,17 @@ function start(THREE) {
     const ud = book.userData; ud.inShelf = false;
     const p0 = book.position.clone(), pOut = ud.home.clone().add(new Vector3(0, 0.012, 0.42));
     await tween(420, k => book.position.lerpVectors(p0, pOut, k), ease.out);
-    shiftStackAbove(book, -(BT + 0.001), 260);
+    shiftStackAbove(book, -(ud.h + 0.001), 260);
     // 2) 책상 위로 날아가 내려앉는다.
     scene.attach(book);
     const s = book.position.clone(), qs = book.quaternion.clone();
-    const e = new Vector3(-BW / 2, DESK_TOP, DESK_Z + 0.02), qe = new Quaternion();
+    const e = new Vector3(ud.deskX, DESK_TOP, DESK_Z + 0.02), qe = new Quaternion();
     const c = s.clone().lerp(e, 0.5); c.y = Math.max(s.y, e.y) + 0.75;
     const camDone = moveCamera({ kind: 'desk' }, 1500);
     await tween(1250, k => { bez(s, c, e, k, book.position); book.quaternion.slerpQuaternions(qs, qe, ease.io(Math.min(1, k * 1.25))); });
     await camDone;
     // 3) 표지를 넘긴다.
-    await tween(750, k => { ud.pivot.rotation.z = Math.PI * (1 - k); ud.pivot.position.y = HT + Math.sin(k * Math.PI) * 0.01; });
+    await tween(ud.kind === 'scroll' ? 1100 : 750, k => ud.setOpen(k));   // 책은 표지를 넘기고, 족자는 펼친다.
     bookMotion = Math.max(0, bookMotion - 1); shadowDirty = 2;
     await showReader(doc, book);
   }
@@ -1419,12 +1516,12 @@ function start(THREE) {
     await hideReader(book);
     bookMotion++;
     if (history.state && history.state.read) history.replaceState(null, '', location.pathname + location.search);
-    await tween(600, k => { ud.pivot.rotation.z = Math.PI * k; });
+    await tween(ud.kind === 'scroll' ? 800 : 600, k => ud.setOpen(1 - k));
     const { pos: outPos, quat: outQuat, shelf } = homeWorld(book);
     const camDone = toShelf ? moveCamera({ kind: 'shelf', cat: doc.cat }, 1400) : Promise.resolve();
     const s = book.position.clone(), qs = book.quaternion.clone();
     const c = s.clone().lerp(outPos, 0.5); c.y = Math.max(s.y, outPos.y) + 0.75;
-    const raise = sleep(700).then(() => shiftStackAbove(book, BT + 0.001, 260));
+    const raise = sleep(700).then(() => shiftStackAbove(book, ud.h + 0.001, 260));
     await tween(1150, k => { bez(s, c, outPos, k, book.position); book.quaternion.slerpQuaternions(qs, outQuat, ease.io(Math.min(1, k * 1.2))); });
     await raise;
     shelf.attach(book);
@@ -1582,7 +1679,7 @@ function start(THREE) {
       if (Math.abs(target - ud.hover) > 0.002) { animating = active = true; shadowDirty = 1; } else ud.hover = target;
       b.position.set(ud.home.x, ud.home.y, ud.home.z + ud.hover * 0.06);
       const hi = ud.hover > 0.3;
-      if (hi !== ud.hi && !ud.detail) { ud.hi = hi; ud.A.material = ud.B.material = hi ? ud.shared.hi : ud.shared.base; }
+      if (hi !== ud.hi && !ud.detail) { ud.hi = hi; ud.setHi(hi); }
     }
     parallax.x += (parallax.tx - parallax.x) * Math.min(1, dt * 3); parallax.y += (parallax.ty - parallax.y) * Math.min(1, dt * 3);
     if (Math.abs(parallax.tx - parallax.x) + Math.abs(parallax.ty - parallax.y) > 0.001) animating = active = true;

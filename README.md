@@ -20,7 +20,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | --- | --- |
 | `ai/` | AI 도구와 모델: 코딩 에이전트, 로컬 AI 모델 선택, 오프라인 음성 인식(STT)·합성(TTS) |
 | `computer_science/` | 소프트웨어 아키텍처, 네트워크·인프라, 관측성, 로그 레벨, 병렬 처리 성능 모델, Rust |
-| `algorithm/` | 알고리즘 시각 해설 219개와 검색 목차·검증 기록; `_sources/`는 편집용 원본 |
+| `algorithm/` | 알고리즘 시각 해설 219개와 검색 목차·검증 기록; `topics/`는 주제별 비교 42개, `_sources/`는 편집용 원본 |
 | `hardware/` | 보드·카메라 등 하드웨어 선택과 구성(CCTV), 제어의 기초(PID) |
 | `system_engineering/` | 시스템 엔지니어링 운영: 장애 등급, 시스템 모니터링 |
 | `index.html` | GitHub Pages 목차 페이지 (루트에 유지) |

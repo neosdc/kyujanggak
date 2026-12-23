@@ -1,6 +1,7 @@
 {
   "date": "2026-12-01",
-  "source_sha256": "d1ace3d9649008737f73cd33893b13007acb4412c18fc4b7d32c648ec5daa278",
+  "source_sha256": "fd0118d74108f3aa53237abd0429f893835659db968fbd6d8217cf0fbdc66c32",
+  "source_revised": "2026-12-23",
   "scope": "219개 해설의 문제 정의·선택 규칙·복잡도·보장 조건에 대한 문헌 대조. 원본 실행의 모든 입력을 증명하거나 성능을 실측한 검증은 아님.",
   "algorithm_count": 219,
   "references": [

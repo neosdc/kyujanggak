@@ -62,9 +62,9 @@ main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,code,pre,kbd,samp,small,strong,em){c
     <h2><a href="../c-greedy.html">탐욕(큰 동전부터)</a></h2>
     <p>가장 큰 동전부터 넣을 수 있는 만큼 넣고 다음 동전으로 넘어갑니다.</p>
     <dl class="topic-costs">
-      <div><dt>최선 시간</dt><dd>O(m) · 원본은 모든 동전 종류를 큰 순서로 확인합니다.</dd></div>
-      <div><dt>최악 시간</dt><dd>O(m) · 목표 금액 크기는 몫 계산 횟수를 늘리지 않습니다.</dd></div>
-      <div><dt>시간 복잡도 참고</dt><dd>O(m)  m=동전 종류</dd></div>
+      <div><dt>최선 시간</dt><dd>O(m) 규모 · 고르는 동전이 적으면 동전 종류를 큰 순서로 확인하는 일이 대부분입니다.</dd></div>
+      <div><dt>최악 시간</dt><dd>O(m + A) · 원본은 동전을 하나씩 빼므로 작은 동전을 많이 쓰면 횟수가 금액 A에 비례해 늘어납니다. 몫으로 계산하면 O(m)입니다.</dd></div>
+      <div><dt>시간 복잡도 참고</dt><dd>원본 O(m + c), m=동전 종류, c=고른 동전 개수; 몫으로 계산하면 O(m)</dd></div>
       <div><dt>공간 복잡도</dt><dd>O(1)</dd></div>
     </dl>
   </li>

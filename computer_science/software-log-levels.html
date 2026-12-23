@@ -523,7 +523,7 @@ body :is(button,select),main figure .ve-player input[type="range"]{color-scheme:
 <tr><td>INFO로 기록된 권한 변경</td><td>기술적으로는 정상 동작이어도 부적절한 변경이면 보안 사고일 수 있다.</td><td>인가 여부, 감사 맥락, 변경 주체와 영향.</td></tr>
 </tbody></table></div>
 <p>“ERROR가 하나라도 나오면 즉시 호출”보다는 서비스별 오류율·업무 결과·지속성·탐지 목적을 정의한다. 데이터 손상이나 침해 징후처럼 단일 사건으로도 즉시 대응할 조건은 별도로 둔다. 로그를 바탕으로 만든 알림도 그 자체가 장애 등급을 확정하지 않는다.</p>
-<p class="learn"><span class="tag">함께 읽기</span><a href="system-engineering-incident-priority.html">SE를 위한 P0–P4 장애 등급과 시스템 모니터링 안내서</a> — 같은 폴더의 앞 문서. 별도 배포할 때는 두 HTML을 함께 둔다.</p>
+<p class="learn"><span class="tag">함께 읽기</span><a href="../system_engineering/system-engineering-incident-priority.html">SE를 위한 P0–P4 장애 등급과 시스템 모니터링 안내서</a> — 같은 폴더의 앞 문서. 별도 배포할 때는 두 HTML을 함께 둔다.</p>
 <details><summary>더 보기 · 개발자·SE·SRE는 각각 무엇을 책임지는가?</summary><div class="detail-body"><p><b>개발자</b>는 사건의 의미, 적절한 레벨, 구조화 필드, 예외 처리 경계와 민감정보 배제를 설계한다. <b>SE·플랫폼 담당자</b>는 실행 환경, 파일·표준 출력, 에이전트, 전달·저장·보관·권한과 자원 상태를 관리한다. <b>SRE·서비스 운영자</b>는 로그를 SLI·메트릭·추적과 연결하고 알림 품질과 대응 절차를 검토한다.</p><p>조직에 따라 한 사람이 여러 역할을 맡는다. 중요한 것은 사건 의미의 소유자, 파이프라인 운영자, 데이터 접근·보존 책임자가 명확하고 함께 품질을 개선하는 것이다.</p></div></details>
 </section>
 
@@ -722,14 +722,14 @@ if log.isEnabledFor(logging.DEBUG):
 <tr><td><span class="tag">연결 개념</span><b>구조화 로그·스키마</b></td><td>일관된 검색·집계·호환성을 만든다.</td><td>필드 이름·자료형·길이·버전·원본 보존 정책은 무엇인가? → <a href="#structure">로그 구조</a></td></tr>
 <tr><td><span class="tag">연결 개념</span><b>OpenTelemetry 로그</b></td><td>다양한 원본 레벨·자원·추적 맥락을 공통 모델로 다룬다.</td><td>SeverityText·SeverityNumber, Resource·Attributes, Timestamp·ObservedTimestamp. → <a href="#src-4">[S4]</a></td></tr>
 <tr><td><span class="tag">심화 학습</span><b>Metrics·Traces·Observability</b></td><td>로그만으로 설명하지 못하는 사용자 결과와 호출 관계를 본다.</td><td>로그의 진단 맥락과 지표의 분모, trace의 인과관계를 어떻게 연결하는가?</td></tr>
-<tr><td><span class="tag">심화 학습</span><b>SLI·SLO·오류 예산</b></td><td>오류 레코드 수보다 사용자 경험을 기준으로 운영한다.</td><td>성공·실패를 어떻게 정의하며 로그 샘플링이 지표에 영향을 주는가? → <a href="system-engineering-incident-priority.html#slo">앞 문서</a></td></tr>
+<tr><td><span class="tag">심화 학습</span><b>SLI·SLO·오류 예산</b></td><td>오류 레코드 수보다 사용자 경험을 기준으로 운영한다.</td><td>성공·실패를 어떻게 정의하며 로그 샘플링이 지표에 영향을 주는가? → <a href="../system_engineering/system-engineering-incident-priority.html#slo">앞 문서</a></td></tr>
 <tr><td><span class="tag">심화 학습</span><b>상관관계·W3C Trace Context</b></td><td>분산 요청의 로그·span을 연결한다.</td><td>동기·비동기·메시지 큐에서 맥락이 어떻게 전달되고 보존되는가?</td></tr>
 <tr><td><span class="tag">심화 학습</span><b>멱등성·재시도·보정</b></td><td>시도 실패와 업무 실패를 구분하고 중복 처리를 줄인다.</td><td>논리 작업 ID, 시도 번호, 중복 방지와 재처리 결과를 연결하는가?</td></tr>
 <tr><td><span class="tag">심화 학습</span><b>백프레셔·전달 보장</b></td><td>큐와 네트워크 장애에서 지연·손실·중복을 이해한다.</td><td>드롭·대기·재전송·영속 버퍼 정책과 수집기 상태 감시는 무엇인가?</td></tr>
 <tr><td><span class="tag">심화 학습</span><b>인덱싱·카디널리티</b></td><td>필드별 값의 종류와 검색 설계가 비용·성능을 바꾼다.</td><td>trace_id를 로그 필드로 보존하는 것과 메트릭 라벨로 쓰는 것은 왜 다른가?</td></tr>
 <tr><td><span class="tag">연결 개념</span><b>로그 보안·감사·보존</b></td><td>진단 편의와 정보·무결성·규정 요구를 함께 다룬다.</td><td>허용 데이터, 최초 정제, 접근·삭제 권한, 감사 채널 실패 정책. → <a href="#src-5">[S5]</a></td></tr>
 <tr><td><span class="tag">심화 학습</span><b>로그 기반 알림·SIEM</b></td><td>개별 사건을 운영·보안 탐지로 연결한다.</td><td>탐지 규칙, 집계 기간, 오탐·누락, 대응 담당자와 실행 가능한 런북은 무엇인가?</td></tr>
-<tr><td><span class="tag">연결 개념</span><b>P0–P4·장애 회고</b></td><td>관측한 사실을 실제 피해 판단과 개선으로 연결한다.</td><td>로그 심각도와 장애 대응 우선순위를 구분하는가? → <a href="#priority">관련 절</a> · <a href="system-engineering-incident-priority.html">앞 문서</a></td></tr>
+<tr><td><span class="tag">연결 개념</span><b>P0–P4·장애 회고</b></td><td>관측한 사실을 실제 피해 판단과 개선으로 연결한다.</td><td>로그 심각도와 장애 대응 우선순위를 구분하는가? → <a href="#priority">관련 절</a> · <a href="../system_engineering/system-engineering-incident-priority.html">앞 문서</a></td></tr>
 </tbody></table></div>
 </section>
 

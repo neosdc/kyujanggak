@@ -252,7 +252,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | [algorithm/pow-r2l.html](./algorithm/pow-r2l.html) | 나머지 거듭제곱 · 이진 거듭제곱(오른쪽부터) | 지수를 2진수로 보고 낮은 자리부터 읽습니다. |
 | [algorithm/pow-l2r.html](./algorithm/pow-l2r.html) | 나머지 거듭제곱 · 이진 거듭제곱(왼쪽부터) | 지수의 높은 자리부터 읽으며 결과를 매번 제곱하고, 1인 자리에서는 a를 한 번 더 곱합니다. |
 | [algorithm/pow-window.html](./algorithm/pow-window.html) | 나머지 거듭제곱 · 슬라이딩 윈도(k = 3) | 지수의 비트 묶음을 미리 계산한 홀수 거듭제곱과 결합하는 방법을 설명합니다. |
-| [algorithm/fib-memo.html](./algorithm/fib-memo.html) | 피보나치 수 · 메모이제이션 | 재귀는 그대로 두고, 한 번 구한 F(k)는 표에 적어 두었다가 다시 쓰입니다. |
+| [algorithm/fib-memo.html](./algorithm/fib-memo.html) | 피보나치 수 · 메모이제이션 | 재귀는 그대로 두고, 한 번 구한 F(k)는 표에 적어 두었다가 다시 씁니다. |
 | [algorithm/fib-iter.html](./algorithm/fib-iter.html) | 피보나치 수 · 반복(변수 두 개) | 앞의 두 값만 들고 F(0), F(1), F(2)…를 차례로 계산합니다. |
 | [algorithm/fib-matrix.html](./algorithm/fib-matrix.html) | 피보나치 수 · 행렬 거듭제곱 | [[1,1],[1,0]]을 n제곱하면 오른쪽 위에 F(n)이 나옵니다. |
 | [algorithm/fib-double.html](./algorithm/fib-double.html) | 피보나치 수 · 빠른 배증 | F(2k) = F(k)·(2F(k+1) − F(k)), F(2k+1) = F(k)² + F(k+1)² 공식으로 n의 2진수 자리를 위에서부터 읽으며 k를 두 배씩 키웁니다. |
@@ -280,7 +280,7 @@ GitHub Pages로 배포하면 별도 설치 없이 브라우저에서 바로 읽�
 | [algorithm/life-bits.html](./algorithm/life-bits.html) | 생명 게임 계산 · 비트 병렬(32칸 묶음) | 한 줄을 32칸씩 기계어 한 단어의 비트로 묶고, 이웃 수 세기를 비트 연산(가산기 회로)으로 32칸에 동시에 합니다. |
 | [algorithm/tr-fixed.html](./algorithm/tr-fixed.html) | 교차로 신호 제어 · 고정 주기 | 차가 있든 없든 남북 20초, 동서 20초를 번갈아 켭니다. |
 | [algorithm/tr-actuated.html](./algorithm/tr-actuated.html) | 교차로 신호 제어 · 감응식(빈틈 감지) | 최소 6초 초록불을 준 뒤, 초록 쪽에 기다리는 차가 없어지면 바로 신호를 넘깁니다. |
-| [algorithm/tr-longest.html](./algorithm/tr-longest.html) | 교차로 신호 제어 · 긴 줄 우선 | 최소 6초가 지나면 양쪽 대기 줄을 비교해, 빨간불 쪽 줄이 초록 쪽보다 3대 이상 길면 넘깁니다. |
+| [algorithm/tr-longest.html](./algorithm/tr-longest.html) | 교차로 신호 제어 · 긴 줄 우선 | 최소 6초가 지나면 양쪽 대기 줄을 비교해, 빨간불 쪽 줄이 초록 쪽보다 3대 넘게 길면 넘깁니다. |
 | [algorithm/cw-memo.html](./algorithm/cw-memo.html) | 동전 조합 수 세기 · 메모이제이션 | 같은 점화식에서 (동전 번호, 금액)마다 한 번 센 값은 표에 적어 두고 다시 씁니다. |
 | [algorithm/cw-dp2d.html](./algorithm/cw-dp2d.html) | 동전 조합 수 세기 · 표 동적 계획법(2차원) | 동전 종류를 하나씩 늘려 가며 "앞 i종류로 금액 a를 만드는 방법 수"를 표로 채웁니다. |
 | [algorithm/cw-dp1d.html](./algorithm/cw-dp1d.html) | 동전 조합 수 세기 · 1차원 배열 동적 계획법 | 표 대신 금액 배열 하나만 두고, 동전마다 작은 금액부터 dp[a] += dp[a − 동전]을 더해 갑니다. |

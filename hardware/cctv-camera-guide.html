@@ -211,9 +211,9 @@
         <tr><th></th><th>ESP32-S3 (+ 미들서버)</th><th>Zero 2 W</th></tr>
       </thead>
       <tbody>
-        <tr><th>CPU · 메모리</th><td>듀얼코어 LX7 240MHz, 내부 SRAM 512KB, PSRAM 최대 8MB</td><td>쿼드코어 Cortex-A53 1GHz, RAM 512MB</td></tr>
+        <tr><th>CPU · 메모리</th><td>듀얼코어 LX7 240MHz, 내부 SRAM 512KB, PSRAM은 카메라 보드 기준 보통 8MB(칩은 최대 16MB)</td><td>쿼드코어 Cortex-A53 1GHz, RAM 512MB</td></tr>
         <tr><th>카메라</th><td>OV2640 또는 OV5640. 센서가 작아 노이즈, 저조도, 역광에 약하다</td><td>공식 모듈 IMX219(800만) 또는 IMX708(1200만, 오토포커스)과 ISP</td></tr>
-        <tr><th>압축</th><td>MJPEG만 가능. H.264는 불가능해서 대역폭과 저장 용량이 커진다</td><td>하드웨어 H.264, 1080p까지</td></tr>
+        <tr><th>압축</th><td>사실상 MJPEG. 하드웨어 H.264가 없고 소프트웨어 인코딩은 320×240에서 초당 11장 정도라, 대역폭과 저장 용량이 커진다</td><td>하드웨어 H.264, 1080p까지</td></tr>
         <tr><th>Wi-Fi</th><td>2.4GHz 단일 대역, 802.11 b/g/n</td><td>2.4GHz 단일 대역. 같은 한계</td></tr>
         <tr><th>감지</th><td>보드 안에서는 부족하다. 미들서버 PC의 CPU, iGPU, GPU가 처리한다</td><td>동작 감지는 보드에서 가능하다. 물체 감지는 동작 후에만 저속으로 돌린다 <span class="approx">(MobileNet-SSD 계열 초당 2~5장, YOLOv8n NCNN 초당 1장 안팎, 대략치)</span></td></tr>
         <tr><th>개발 환경</th><td>USB-C 직결, Arduino 또는 ESP-IDF. 펌웨어는 송출만 하므로 단순하다</td><td>리눅스, Python, FFmpeg, Picamera2</td></tr>
@@ -571,13 +571,13 @@
     <dt>ESP32-CAM으로 CCTV</dt>
     <dd>가능하다. 카메라는 송출만 하고, NAS나 서버가 스트림을 끌어와 녹화한다. ESP32가 NAS에 직접 쓰는 방식은 끊기면 유실되어 권하지 않는다.</dd>
     <dt>성능이나 화소가 부족한가</dt>
-    <dd>연산보다 센서 화질과 Wi-Fi 대역폭이 병목이다. JPEG 인코딩은 센서가 하드웨어로 처리하므로 송출에는 충분하지만, H.264와 보드 내 물체 감지는 안 된다.</dd>
+    <dd>연산보다 센서 화질과 Wi-Fi 대역폭이 병목이다. JPEG 인코딩은 센서가 하드웨어로 처리하므로 송출에는 충분하지만, 하드웨어 H.264가 없고 보드 내 물체 감지도 어렵다.</dd>
     <dt>다른 저렴한 대안</dt>
     <dd>Pi Zero 2 W + 카메라 모듈, USB 웹캠 + 소형 PC, 중고 스마트폰, ESP32-S3 계열, 저가 IPC SoC 보드(OpenIPC), 상용 IP 카메라.</dd>
     <dt>Zero 2 W로 동작·물체 감지</dt>
     <dd>2단계 구조(동작 감지 후 물체 감지)로 가능하다. RAM 512MB와 발열에 주의한다.</dd>
     <dt>ESP32와 ESP32-S3의 차이</dt>
-    <dd>카메라 전용 인터페이스, 벡터 명령어, 최대 8MB PSRAM, USB 직결 업로드가 개선점이다. Wi-Fi 성능과 H.264 불가는 같다. 가격 차이는 작다.</dd>
+    <dd>카메라 전용 인터페이스, 벡터 명령어, 더 큰 PSRAM(보드는 보통 8MB, 칩은 최대 16MB), USB 직결 업로드가 개선점이다. Wi-Fi 성능과 하드웨어 H.264가 없는 점은 같다. 가격 차이는 작다.</dd>
     <dt>S3 + 미들서버</dt>
     <dd>합리적인 정석 구성이다. 단일 장애점은 자동 복구와 감시로 관리하고, 센서 화질과 Wi-Fi가 남는 한계다.</dd>
   </dl>
